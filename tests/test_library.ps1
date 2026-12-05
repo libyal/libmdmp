@@ -1,6 +1,6 @@
 # Tests library functions and types.
 
-$LibraryTests = "error file_header io_handle notify stream stream_descriptor stream_io_handle"
+$LibraryTests = "debug error file_header io_handle notify stream stream_descriptor stream_io_handle"
 $LibraryTestsWithInput = "file support"
 $OptionSets = "" -split " "
 

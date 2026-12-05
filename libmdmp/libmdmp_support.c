@@ -140,7 +140,7 @@ int libmdmp_check_file_signature(
 		 "%s: invalid filename.",
 		 function );
 
-		goto on_error;
+		return( -1 );
 	}
 	if( libbfio_file_initialize(
 	     &file_io_handle,
@@ -192,7 +192,7 @@ int libmdmp_check_file_signature(
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+		 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
 		 "%s: unable to free file IO handle.",
 		 function );
 
@@ -247,7 +247,7 @@ int libmdmp_check_file_signature_wide(
 		 "%s: invalid filename.",
 		 function );
 
-		goto on_error;
+		return( -1 );
 	}
 	if( libbfio_file_initialize(
 	     &file_io_handle,
@@ -299,7 +299,7 @@ int libmdmp_check_file_signature_wide(
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+		 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
 		 "%s: unable to free file IO handle.",
 		 function );
 

@@ -1,5 +1,5 @@
 /*
- * Section functions
+ * Stream functions
  *
  * Copyright (C) 2014-2026, Joachim Metz <joachim.metz@gmail.com>
  *

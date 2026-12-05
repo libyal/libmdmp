@@ -91,7 +91,12 @@ int libmdmp_file_header_initialize(
 		 "%s: unable to clear file header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *file_header );
+
+		*file_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -179,8 +184,8 @@ int libmdmp_file_header_read_data(
 	{
 		libcerror_error_set(
 		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS,
 		 "%s: invalid data size value out of bounds.",
 		 function );
 
@@ -205,8 +210,8 @@ int libmdmp_file_header_read_data(
 	{
 		libcerror_error_set(
 		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
+		 LIBCERROR_ERROR_DOMAIN_INPUT,
+		 LIBCERROR_INPUT_ERROR_SIGNATURE_MISMATCH,
 		 "%s: invalid signature.",
 		 function );
 
@@ -266,7 +271,8 @@ int libmdmp_file_header_read_data(
 		 function,
 		 value_32bit );
 
-/* TODO print date time value */
+		/* TODO print date time value
+		 */
 		byte_stream_copy_to_uint32_little_endian(
 		 ( (mdmp_file_header_t *) data )->timestamp,
 		 value_32bit );

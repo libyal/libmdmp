@@ -1,5 +1,5 @@
 /*
- * Section IO handle functions
+ * Stream IO handle functions
  *
  * Copyright (C) 2014-2026, Joachim Metz <joachim.metz@gmail.com>
  *
@@ -100,7 +100,12 @@ int libmdmp_stream_io_handle_initialize(
 		 "%s: unable to clear IO handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *io_handle );
+
+		*io_handle = NULL;
+
+		return( -1 );
 	}
 	( *io_handle )->stream = stream;
 

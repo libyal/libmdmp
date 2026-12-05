@@ -30,10 +30,10 @@ DPKG_FILES = \
 	dpkg/compat \
 	dpkg/control \
 	dpkg/copyright \
-	dpkg/rules \
 	dpkg/libmdmp-dev.install \
-	dpkg/libmdmp.install \
 	dpkg/libmdmp-tools.install \
+	dpkg/libmdmp.install \
+	dpkg/rules \
 	dpkg/source/format
 
 GETTEXT_FILES = \
@@ -59,9 +59,9 @@ DISTCLEANFILES = \
 	config.log \
 	libmdmp.pc \
 	libmdmp.spec \
+	po/Makevars \
 	Makefile \
-	Makefile.in \
-	po/Makevars
+	Makefile.in
 
 pkgconfigdir = $(libdir)/pkgconfig
 

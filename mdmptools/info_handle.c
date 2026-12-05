@@ -141,7 +141,12 @@ int info_handle_initialize(
 		 "%s: unable to clear info handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *info_handle );
+
+		*info_handle = NULL;
+
+		return( -1 );
 	}
 	if( libmdmp_file_initialize(
 	     &( ( *info_handle )->input_file ),
@@ -348,7 +353,7 @@ int info_handle_open_input(
 }
 
 /* Closes the input
- * Returns the 0 if successful or -1 on error
+ * Returns 0 if successful or -1 on error
  */
 int info_handle_close_input(
      info_handle_t *info_handle,

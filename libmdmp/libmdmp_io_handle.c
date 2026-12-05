@@ -94,10 +94,15 @@ int libmdmp_io_handle_initialize(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_MEMORY,
 		 LIBCERROR_MEMORY_ERROR_SET_FAILED,
-		 "%s: unable to clear file.",
+		 "%s: unable to clear IO handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *io_handle );
+
+		*io_handle = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -223,7 +228,18 @@ int libmdmp_io_handle_read_streams_directory(
 		 "%s: invalid number of streams value out of bounds.",
 		 function );
 
-		goto on_error;
+		return( -1 );
+	}
+	if( streams_array == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid streams array.",
+		 function );
+
+		return( -1 );
 	}
 	streams_directory_data_size = sizeof( mdmp_streams_directory_entry_t ) * number_of_streams;
 
@@ -339,8 +355,12 @@ int libmdmp_io_handle_read_streams_directory(
 			 function,
 			 stream_index,
 			 stream_data_offset );
+
+			libcnotify_printf(
+			 "\n" );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		result = memory_compare(
 		          streams_directory_entry_data,
 		          empty_streams_directory_entry,
@@ -444,10 +464,10 @@ ssize_t libmdmp_io_handle_read_segment_data(
 	LIBMDMP_UNREFERENCED_PARAMETER( read_flags )
 
 	read_count = libbfio_handle_read_buffer(
-		      file_io_handle,
-		      segment_data,
-		      segment_data_size,
-		      error );
+	              file_io_handle,
+	              segment_data,
+	              segment_data_size,
+	              error );
 
 	if( read_count != (ssize_t) segment_data_size )
 	{
@@ -492,7 +512,7 @@ off64_t libmdmp_io_handle_seek_segment_offset(
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
-		 LIBCERROR_IO_ERROR_READ_FAILED,
+		 LIBCERROR_IO_ERROR_SEEK_FAILED,
 		 "%s: unable to seek segment offset.",
 		 function );
 

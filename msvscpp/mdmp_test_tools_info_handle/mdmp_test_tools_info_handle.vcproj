@@ -180,6 +180,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\mdmptools\mdmpinput.c"
+				>
+			</File>
+			<File
 				RelativePath="..\..\tests\mdmp_test_memory.c"
 				>
 			</File>
@@ -195,6 +199,10 @@
 			>
 			<File
 				RelativePath="..\..\mdmptools\info_handle.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\mdmptools\mdmpinput.h"
 				>
 			</File>
 			<File

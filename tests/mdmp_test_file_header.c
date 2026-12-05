@@ -19,8 +19,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <byte_stream.h>
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -36,6 +38,7 @@
 #include "mdmp_test_unused.h"
 
 #include "../libmdmp/libmdmp_file_header.h"
+#include "../libmdmp/mdmp_file_header.h"
 
 #if defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT )
 
@@ -272,6 +275,468 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libmdmp_file_header_read_data function
+ * Returns 1 if successful or 0 if not
+ */
+int mdmp_test_file_header_read_data(
+     void )
+{
+	libcerror_error_t *error           = NULL;
+	libmdmp_file_header_t *file_header = NULL;
+	uint8_t *data                      = NULL;
+	int result                         = 0;
+
+	/* Test regular cases
+	 */
+	data = (uint8_t *) memory_allocate(
+	                    sizeof( mdmp_file_header_t ) );
+
+	if( data == NULL )
+	{
+		return( 0 );
+	}
+	if( memory_set(
+	     data,
+	     0,
+	     sizeof( mdmp_file_header_t ) ) == NULL )
+	{
+		goto on_error;
+	}
+
+	data[ 0 ] = 'M';
+	data[ 1 ] = 'D';
+	data[ 2 ] = 'M';
+	data[ 3 ] = 'P';
+
+	byte_stream_copy_from_uint16_little_endian(
+	 &( data[ 4 ] ),
+	 0x0203 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( data[ 8 ] ),
+	 0x04030201 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( data[ 12 ] ),
+	 0x08070605 );
+
+	result = libmdmp_file_header_initialize(
+	          &file_header,
+	          &error );
+
+	if( result != 1 )
+	{
+		memory_free(
+		 data );
+
+		return( 0 );
+	}
+	result = libmdmp_file_header_read_data(
+	          file_header,
+	          data,
+	          sizeof( mdmp_file_header_t ),
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	MDMP_TEST_ASSERT_EQUAL_UINT16(
+	 "file_header->version",
+	 file_header->version,
+	 0x0203 );
+
+	MDMP_TEST_ASSERT_EQUAL_UINT32(
+	 "file_header->number_of_streams",
+	 file_header->number_of_streams,
+	 0x04030201 );
+
+	MDMP_TEST_ASSERT_EQUAL_UINT32(
+	 "file_header->streams_directory_offset",
+	 file_header->streams_directory_offset,
+	 0x08070605 );
+
+	/* Test error cases
+	 */
+	result = libmdmp_file_header_read_data(
+	          NULL,
+	          data,
+	          sizeof( mdmp_file_header_t ),
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libmdmp_file_header_read_data(
+	          file_header,
+	          NULL,
+	          sizeof( mdmp_file_header_t ),
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libmdmp_file_header_read_data(
+	          file_header,
+	          data,
+	          sizeof( mdmp_file_header_t ) - 1,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libmdmp_file_header_read_data(
+	          file_header,
+	          data,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	data[ 0 ] = 'X';
+
+	result = libmdmp_file_header_read_data(
+	          file_header,
+	          data,
+	          sizeof( mdmp_file_header_t ),
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	if( file_header != NULL )
+	{
+		libmdmp_file_header_free(
+		 &file_header,
+		 NULL );
+	}
+	if( data != NULL )
+	{
+		memory_free(
+		 data );
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_header != NULL )
+	{
+		libmdmp_file_header_free(
+		 &file_header,
+		 NULL );
+	}
+	if( data != NULL )
+	{
+		memory_free(
+		 data );
+	}
+	return( 0 );
+}
+
+/* Tests the libmdmp_file_header_read_file_io_handle function
+ * Returns 1 if successful or 0 if not
+ */
+int mdmp_test_file_header_read_file_io_handle(
+     void )
+{
+	libcerror_error_t *error           = NULL;
+	libmdmp_file_header_t *file_header = NULL;
+	libbfio_handle_t *file_io_handle   = NULL;
+	uint8_t *data                      = NULL;
+	int result                         = 0;
+
+	/* Test regular cases
+	 */
+	data = (uint8_t *) memory_allocate(
+	                    sizeof( mdmp_file_header_t ) );
+
+	if( data == NULL )
+	{
+		return( 0 );
+	}
+	if( memory_set(
+	     data,
+	     0,
+	     sizeof( mdmp_file_header_t ) ) == NULL )
+	{
+		goto on_error;
+	}
+
+	data[ 0 ] = 'M';
+	data[ 1 ] = 'D';
+	data[ 2 ] = 'M';
+	data[ 3 ] = 'P';
+
+	byte_stream_copy_from_uint16_little_endian(
+	 &( data[ 4 ] ),
+	 0x0203 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( data[ 8 ] ),
+	 0x04030201 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( data[ 12 ] ),
+	 0x08070605 );
+
+	result = libmdmp_file_header_initialize(
+	          &file_header,
+	          &error );
+
+	if( result != 1 )
+	{
+		memory_free(
+		 data );
+
+		return( 0 );
+	}
+	result = mdmp_test_open_file_io_handle(
+	          &file_io_handle,
+	          data,
+	          sizeof( mdmp_file_header_t ),
+	          &error );
+
+	if( result != 1 )
+	{
+		goto on_error;
+	}
+	result = libmdmp_file_header_read_file_io_handle(
+	          file_header,
+	          file_io_handle,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	MDMP_TEST_ASSERT_EQUAL_UINT16(
+	 "file_header->version",
+	 file_header->version,
+	 0x0203 );
+
+	MDMP_TEST_ASSERT_EQUAL_UINT32(
+	 "file_header->number_of_streams",
+	 file_header->number_of_streams,
+	 0x04030201 );
+
+	MDMP_TEST_ASSERT_EQUAL_UINT32(
+	 "file_header->streams_directory_offset",
+	 file_header->streams_directory_offset,
+	 0x08070605 );
+
+	/* Test error cases
+	 */
+	result = libmdmp_file_header_read_file_io_handle(
+	          NULL,
+	          file_io_handle,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libmdmp_file_header_read_file_io_handle(
+	          file_header,
+	          NULL,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Reading less than the file header size fails
+	 */
+	result = mdmp_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	if( result != 0 )
+	{
+		goto on_error;
+	}
+	result = mdmp_test_open_file_io_handle(
+	          &file_io_handle,
+	          data,
+	          sizeof( mdmp_file_header_t ) - 1,
+	          &error );
+
+	if( result != 1 )
+	{
+		goto on_error;
+	}
+	result = libmdmp_file_header_read_file_io_handle(
+	          file_header,
+	          file_io_handle,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Reading an invalid signature fails
+	 */
+	result = mdmp_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	if( result != 0 )
+	{
+		goto on_error;
+	}
+	data[ 0 ] = 'X';
+
+	result = mdmp_test_open_file_io_handle(
+	          &file_io_handle,
+	          data,
+	          sizeof( mdmp_file_header_t ),
+	          &error );
+
+	if( result != 1 )
+	{
+		goto on_error;
+	}
+	result = libmdmp_file_header_read_file_io_handle(
+	          file_header,
+	          file_io_handle,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	if( file_io_handle != NULL )
+	{
+		mdmp_test_close_file_io_handle(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( file_header != NULL )
+	{
+		libmdmp_file_header_free(
+		 &file_header,
+		 NULL );
+	}
+	if( data != NULL )
+	{
+		memory_free(
+		 data );
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_header != NULL )
+	{
+		libmdmp_file_header_free(
+		 &file_header,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		mdmp_test_close_file_io_handle(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( data != NULL )
+	{
+		memory_free(
+		 data );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT ) */
 
 /* The main program
@@ -299,15 +764,21 @@ int main(
 	 "libmdmp_file_header_free",
 	 mdmp_test_file_header_free );
 
-	/* TODO: add tests for libmdmp_file_header_read_data */
+	MDMP_TEST_RUN(
+	 "libmdmp_file_header_read_data",
+	 mdmp_test_file_header_read_data );
 
-	/* TODO: add tests for libmdmp_file_header_read_file_io_handle */
+	MDMP_TEST_RUN(
+	 "libmdmp_file_header_read_file_io_handle",
+	 mdmp_test_file_header_read_file_io_handle );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT ) */
 
 	return( EXIT_SUCCESS );
 
+#if defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT )
 on_error:
 	return( EXIT_FAILURE );
+#endif
 }
 

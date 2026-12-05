@@ -27,6 +27,7 @@ check_AUTOTESTS = \
 	test_tools
 
 check_PROGRAMS = \
+	mdmp_test_debug \
 	mdmp_test_error \
 	mdmp_test_file \
 	mdmp_test_file_header \
@@ -39,6 +40,29 @@ check_PROGRAMS = \
 	mdmp_test_tools_info_handle \
 	mdmp_test_tools_output \
 	mdmp_test_tools_signal
+
+mdmp_test_debug_SOURCES = \
+	mdmp_test_debug.c \
+	mdmp_test_functions.c mdmp_test_functions.h \
+	mdmp_test_libbfio.h \
+	mdmp_test_libcerror.h \
+	mdmp_test_libclocale.h \
+	mdmp_test_libmdmp.h \
+	mdmp_test_libuna.h \
+	mdmp_test_macros.h \
+	mdmp_test_unused.h
+
+mdmp_test_debug_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libmdmp/libmdmp.la \
+	@LIBCERROR_LIBADD@
 
 mdmp_test_error_SOURCES = \
 	mdmp_test_error.c \
@@ -54,6 +78,7 @@ mdmp_test_file_SOURCES = \
 	mdmp_test_functions.c mdmp_test_functions.h \
 	mdmp_test_getopt.c mdmp_test_getopt.h \
 	mdmp_test_libbfio.h \
+	mdmp_test_libcdata.h \
 	mdmp_test_libcerror.h \
 	mdmp_test_libclocale.h \
 	mdmp_test_libcnotify.h \
@@ -82,7 +107,9 @@ mdmp_test_file_header_SOURCES = \
 	mdmp_test_functions.c mdmp_test_functions.h \
 	mdmp_test_libbfio.h \
 	mdmp_test_libcerror.h \
+	mdmp_test_libclocale.h \
 	mdmp_test_libmdmp.h \
+	mdmp_test_libuna.h \
 	mdmp_test_macros.h \
 	mdmp_test_memory.c mdmp_test_memory.h \
 	mdmp_test_unused.h
@@ -100,14 +127,27 @@ mdmp_test_file_header_LDADD = \
 	@LIBCERROR_LIBADD@
 
 mdmp_test_io_handle_SOURCES = \
+	mdmp_test_functions.c mdmp_test_functions.h \
 	mdmp_test_io_handle.c \
+	mdmp_test_libbfio.h \
+	mdmp_test_libcdata.h \
 	mdmp_test_libcerror.h \
+	mdmp_test_libclocale.h \
 	mdmp_test_libmdmp.h \
+	mdmp_test_libuna.h \
 	mdmp_test_macros.h \
 	mdmp_test_memory.c mdmp_test_memory.h \
 	mdmp_test_unused.h
 
 mdmp_test_io_handle_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libmdmp/libmdmp.la \
 	@LIBCERROR_LIBADD@
 
@@ -123,38 +163,74 @@ mdmp_test_notify_LDADD = \
 	@LIBCERROR_LIBADD@
 
 mdmp_test_stream_SOURCES = \
+	mdmp_test_functions.c mdmp_test_functions.h \
+	mdmp_test_libbfio.h \
 	mdmp_test_libcerror.h \
+	mdmp_test_libclocale.h \
 	mdmp_test_libmdmp.h \
+	mdmp_test_libuna.h \
 	mdmp_test_macros.h \
 	mdmp_test_memory.c mdmp_test_memory.h \
 	mdmp_test_stream.c \
 	mdmp_test_unused.h
 
 mdmp_test_stream_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libmdmp/libmdmp.la \
 	@LIBCERROR_LIBADD@
 
 mdmp_test_stream_descriptor_SOURCES = \
+	mdmp_test_functions.c mdmp_test_functions.h \
+	mdmp_test_libbfio.h \
 	mdmp_test_libcerror.h \
+	mdmp_test_libclocale.h \
 	mdmp_test_libmdmp.h \
+	mdmp_test_libuna.h \
 	mdmp_test_macros.h \
 	mdmp_test_memory.c mdmp_test_memory.h \
 	mdmp_test_stream_descriptor.c \
 	mdmp_test_unused.h
 
 mdmp_test_stream_descriptor_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libmdmp/libmdmp.la \
 	@LIBCERROR_LIBADD@
 
 mdmp_test_stream_io_handle_SOURCES = \
+	mdmp_test_functions.c mdmp_test_functions.h \
+	mdmp_test_libbfio.h \
 	mdmp_test_libcerror.h \
+	mdmp_test_libclocale.h \
 	mdmp_test_libmdmp.h \
+	mdmp_test_libuna.h \
 	mdmp_test_macros.h \
 	mdmp_test_memory.c mdmp_test_memory.h \
 	mdmp_test_stream_io_handle.c \
 	mdmp_test_unused.h
 
 mdmp_test_stream_io_handle_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libmdmp/libmdmp.la \
 	@LIBCERROR_LIBADD@
 

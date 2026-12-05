@@ -37,27 +37,27 @@ extern "C" {
  */
 LIBMDMP_EXTERN \
 int libmdmp_check_file_signature_file_io_handle(
-      libbfio_handle_t *file_io_handle,
-      libmdmp_error_t **error );
+     libbfio_handle_t *file_io_handle,
+     libmdmp_error_t **error );
 
 /* Opens a file using a Basic File IO (bfio) handle
  * Returns 1 if successful or -1 on error
  */
 LIBMDMP_EXTERN \
 int libmdmp_file_open_file_io_handle(
-      libmdmp_file_t *file,
-      libbfio_handle_t *file_io_handle,
-      int access_flags,
-      libmdmp_error_t **error );
+     libmdmp_file_t *file,
+     libbfio_handle_t *file_io_handle,
+     int access_flags,
+     libmdmp_error_t **error );
 
-/* Retrieves the stream data file io handle
- * Returns 1 if successful -1 on error
+/* Retrieves the stream data file IO handle
+ * Returns 1 if successful or -1 on error
  */
 LIBMDMP_EXTERN \
 int libmdmp_stream_get_data_file_io_handle(
-      libmdmp_stream_t *stream,
-      libbfio_handle_t **file_io_handle,
-      libmdmp_error_t **error );
+     libmdmp_stream_t *stream,
+     libbfio_handle_t **file_io_handle,
+     libmdmp_error_t **error );
 
 #endif /* !defined( LIBMDMP_HAVE_BFIO ) */
 
@@ -73,16 +73,16 @@ int libmdmp_stream_get_data_file_io_handle(
 /* Exercises the stream functions
  */
 static void fuzz_stream(
-          libmdmp_stream_t *stream,
-          size_t size )
+             libmdmp_stream_t *stream,
+             size_t size )
 {
 	uint8_t read_buffer[ READ_BUFFER_SIZE ];
 
 	libbfio_handle_t *stream_file_io_handle = NULL;
+	off64_t stream_offset                   = 0;
 	size64_t stream_file_io_handle_size     = 0;
 	size64_t stream_size                    = 0;
 	uint32_t stream_type                    = 0;
-	off64_t stream_offset                   = 0;
 	int result                              = 0;
 
 	libmdmp_stream_get_type(
@@ -138,13 +138,13 @@ static void fuzz_stream(
 	 stream,
 	 read_buffer,
 	 READ_BUFFER_SIZE,
-	 ( off64_t ) ( size + 1 ),
+	 (off64_t) ( size + 1 ),
 	 NULL );
 
 	result = libmdmp_stream_get_data_file_io_handle(
-	         stream,
-	         &stream_file_io_handle,
-	         NULL );
+	          stream,
+	          &stream_file_io_handle,
+	          NULL );
 
 	if( ( result == 1 )
 	 && ( stream_file_io_handle != NULL ) )
@@ -186,7 +186,7 @@ static void fuzz_stream(
 		 stream_file_io_handle,
 		 read_buffer,
 		 READ_BUFFER_SIZE,
-		 ( off64_t ) ( size + 1 ),
+		 (off64_t) ( size + 1 ),
 		 NULL );
 
 		libbfio_handle_write_buffer_at_offset(
@@ -295,7 +295,7 @@ void fuzz_file(
 			{
 				/* Prevent the buffer from being flagged as unused
 				 */
-				( void ) read_buffer[ 0 ];
+				(void) read_buffer[ 0 ];
 			}
 			libmdmp_stream_free(
 			 &stream,
@@ -305,13 +305,14 @@ void fuzz_file(
 }
 
 int LLVMFuzzerTestOneInput(
-      const uint8_t *data,
-      size_t size )
+     const uint8_t *data,
+     size_t size )
 {
-	libbfio_handle_t *file_io_handle = NULL;
-	libmdmp_file_t *file             = NULL;
-	libmdmp_error_t *error           = NULL;
 	char error_string[ 257 ];
+
+	libbfio_handle_t *file_io_handle = NULL;
+	libmdmp_error_t *error           = NULL;
+	libmdmp_file_t *file             = NULL;
 	int codepage                     = 0;
 
 	libmdmp_notify_set_verbose(

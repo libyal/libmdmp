@@ -75,9 +75,10 @@ on_error:
 
 #if defined( _MSC_VER )
 
-	/* TODO add tests for mdmptools_signal_initialize_memory_debug */
+/* TODO add tests for mdmptools_signal_initialize_memory_debug
+ */
 
-#endif /* defined( _MSC_VER ) */
+#endif
 
 #endif /* defined( WINAPI ) */
 
@@ -191,9 +192,10 @@ int main(
 
 #if defined( _MSC_VER )
 
-	/* TODO add tests for mdmptools_signal_initialize_memory_debug */
+	/* TODO add tests for mdmptools_signal_initialize_memory_debug
+	 */
 
-#endif /* defined( _MSC_VER ) */
+#endif
 
 #endif /* defined( WINAPI ) */
 

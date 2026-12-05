@@ -21,18 +21,21 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
 
+#include "mdmp_test_functions.h"
 #include "mdmp_test_libcerror.h"
 #include "mdmp_test_libmdmp.h"
 #include "mdmp_test_macros.h"
 #include "mdmp_test_memory.h"
 #include "mdmp_test_unused.h"
 
+#include "../libmdmp/libmdmp_stream.h"
 #include "../libmdmp/libmdmp_stream_descriptor.h"
 
 #if defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT )
@@ -48,7 +51,7 @@ int mdmp_test_stream_descriptor_initialize(
 	int result                                     = 0;
 
 #if defined( HAVE_MDMP_TEST_MEMORY )
-	int number_of_malloc_fail_tests                = 1;
+	int number_of_malloc_fail_tests                = 4;
 	int number_of_memset_fail_tests                = 1;
 	int test_number                                = 0;
 #endif
@@ -270,6 +273,288 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libmdmp_stream_descriptor_set_data_range function
+ * Returns 1 if successful or 0 if not
+ */
+int mdmp_test_stream_descriptor_set_data_range(
+     void )
+{
+	libcerror_error_t *error                       = NULL;
+	libmdmp_stream_descriptor_t *stream_descriptor = NULL;
+	libmdmp_stream_descriptor_t null_stream_descriptor;
+	libmdmp_stream_t *stream                       = NULL;
+	libbfio_handle_t *file_io_handle               = NULL;
+	uint8_t *data                                  = NULL;
+	uint8_t *read_buffer                           = NULL;
+	off64_t start_offset                           = 0;
+	size64_t size                                  = 0;
+	ssize_t read_count                             = 0;
+	size_t index                                   = 0;
+	int result                                     = 0;
+
+	/* Test regular cases
+	 */
+	data = (uint8_t *) memory_allocate(
+	                    32 );
+
+	if( data == NULL )
+	{
+		return( 0 );
+	}
+	for( index = 0;
+	     index < 32;
+	     index++ )
+	{
+		data[ index ] = (uint8_t ) index;
+	}
+	result = libmdmp_stream_descriptor_initialize(
+	          &stream_descriptor,
+	          &error );
+
+	if( result != 1 )
+	{
+		memory_free(
+		 data );
+
+		return( 0 );
+	}
+	result = libmdmp_stream_descriptor_set_data_range(
+	          stream_descriptor,
+	          8,
+	          16,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Verify the data range end-to-end through a stream
+	 */
+	result = mdmp_test_open_file_io_handle(
+	          &file_io_handle,
+	          data,
+	          32,
+	          &error );
+
+	if( result != 1 )
+	{
+		goto on_error;
+	}
+	result = libmdmp_stream_initialize(
+	          &stream,
+	          NULL,
+	          file_io_handle,
+	          stream_descriptor,
+	          &error );
+
+	if( result != 1 )
+	{
+		goto on_error;
+	}
+	result = libmdmp_stream_get_size(
+	          stream,
+	          &size,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_EQUAL_UINT64(
+	 "size",
+	 size,
+	 16 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libmdmp_stream_get_start_offset(
+	          stream,
+	          &start_offset,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_EQUAL_INT64(
+	 "start_offset",
+	 start_offset,
+	 8 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	read_buffer = (uint8_t *) memory_allocate(
+	                           16 );
+
+	if( read_buffer == NULL )
+	{
+		goto on_error;
+	}
+	read_count = libmdmp_stream_read_buffer(
+	              stream,
+	              read_buffer,
+	              16,
+	              &error );
+
+	MDMP_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 16 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "memory_compare",
+	 memory_compare(
+	  read_buffer,
+	  &( data[ 8 ] ),
+	  16 ),
+	 0 );
+
+	/* Test error cases
+	 */
+	result = libmdmp_stream_descriptor_set_data_range(
+	          NULL,
+	          0,
+	          16,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libmdmp_stream_descriptor_set_data_range(
+	          stream_descriptor,
+	          -1,
+	          16,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	if( memory_set(
+	     &null_stream_descriptor,
+	     0,
+	     sizeof( libmdmp_stream_descriptor_t ) ) == NULL )
+	{
+		goto on_error;
+	}
+
+	result = libmdmp_stream_descriptor_set_data_range(
+	          &null_stream_descriptor,
+	          0,
+	          16,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	if( stream != NULL )
+	{
+		libmdmp_stream_free(
+		 &stream,
+		 NULL );
+	}
+	if( stream_descriptor != NULL )
+	{
+		libmdmp_stream_descriptor_free(
+		 &stream_descriptor,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		mdmp_test_close_file_io_handle(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( read_buffer != NULL )
+	{
+		memory_free(
+		 read_buffer );
+	}
+	if( data != NULL )
+	{
+		memory_free(
+		 data );
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( stream != NULL )
+	{
+		libmdmp_stream_free(
+		 &stream,
+		 NULL );
+	}
+	if( stream_descriptor != NULL )
+	{
+		libmdmp_stream_descriptor_free(
+		 &stream_descriptor,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		mdmp_test_close_file_io_handle(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( read_buffer != NULL )
+	{
+		memory_free(
+		 read_buffer );
+	}
+	if( data != NULL )
+	{
+		memory_free(
+		 data );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT ) */
 
 /* The main program
@@ -297,13 +582,17 @@ int main(
 	 "libmdmp_stream_descriptor_free",
 	 mdmp_test_stream_descriptor_free );
 
-	/* TODO: add tests for libmdmp_stream_descriptor_set_data_range */
+	MDMP_TEST_RUN(
+	 "libmdmp_stream_descriptor_set_data_range",
+	 mdmp_test_stream_descriptor_set_data_range );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT ) */
 
 	return( EXIT_SUCCESS );
 
+#if defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT )
 on_error:
 	return( EXIT_FAILURE );
+#endif
 }
 

@@ -30,6 +30,7 @@
 #include <stdlib.h>
 #endif
 
+#include "mdmp_test_functions.h"
 #include "mdmp_test_libbfio.h"
 #include "mdmp_test_libcerror.h"
 #include "mdmp_test_libclocale.h"
@@ -560,3 +561,177 @@ int mdmp_test_close_file_io_handle(
 	return( result );
 }
 
+#if defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT )
+
+/* Initializes a test stream
+ * The stream is created over the provided data, which is used as the
+ * data range of the stream, and the data IO handle is opened for reading
+ * Returns 1 if successful or -1 on error
+ */
+int mdmp_test_open_test_stream(
+     libmdmp_stream_t **stream,
+     libbfio_handle_t **file_io_handle,
+     libmdmp_stream_descriptor_t **stream_descriptor,
+     uint8_t *data,
+     size_t data_size,
+     libcerror_error_t **error )
+{
+	static char *function = "mdmp_test_open_test_stream";
+	int result            = 0;
+
+	if( stream == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid stream.",
+		 function );
+
+		return( -1 );
+	}
+	if( *stream != NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
+		 "%s: stream value already set.",
+		 function );
+
+		return( -1 );
+	}
+	if( file_io_handle == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid file IO handle.",
+		 function );
+
+		return( -1 );
+	}
+	if( *file_io_handle != NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
+		 "%s: file IO handle value already set.",
+		 function );
+
+		return( -1 );
+	}
+	if( stream_descriptor == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid stream descriptor.",
+		 function );
+
+		return( -1 );
+	}
+	if( *stream_descriptor != NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
+		 "%s: stream descriptor value already set.",
+		 function );
+
+		return( -1 );
+	}
+	result = libmdmp_stream_descriptor_initialize(
+	          stream_descriptor,
+	          error );
+
+	if( result != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+		 "%s: unable to create stream descriptor.",
+		 function );
+
+		goto on_error;
+	}
+	if( libmdmp_stream_descriptor_set_data_range(
+	     *stream_descriptor,
+	     0,
+	     (size64_t) data_size,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set data range in stream descriptor.",
+		 function );
+
+		goto on_error;
+	}
+	result = mdmp_test_open_file_io_handle(
+	          file_io_handle,
+	          data,
+	          data_size,
+	          error );
+
+	if( result != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_IO,
+		 LIBCERROR_IO_ERROR_OPEN_FAILED,
+		 "%s: unable to open file IO handle.",
+		 function );
+
+		goto on_error;
+	}
+	result = libmdmp_stream_initialize(
+	          stream,
+	          NULL,
+	          *file_io_handle,
+	          *stream_descriptor,
+	          error );
+
+	if( result != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+		 "%s: unable to create stream.",
+		 function );
+
+		goto on_error;
+	}
+	return( 1 );
+
+on_error:
+	if( *stream != NULL )
+	{
+		libmdmp_stream_free(
+		 stream,
+		 NULL );
+	}
+	if( *file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 file_io_handle,
+		 NULL );
+	}
+	if( *stream_descriptor != NULL )
+	{
+		libmdmp_stream_descriptor_free(
+		 stream_descriptor,
+		 NULL );
+	}
+	return( -1 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT ) */

@@ -77,7 +77,7 @@ int libmdmp_error_sprint(
  */
 int libmdmp_error_backtrace_fprint(
      libmdmp_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

@@ -11,5 +11,5 @@ for TEST_FILE in ${TEST_FILES}
 do
 	URL="https://raw.githubusercontent.com/dfirlabs/greendale-specimens/refs/heads/main/mdmp/student-pc1/${TEST_FILE}"
 
-	curl -L -o "${TESTS_INPUT_DIRECTORY}/${TEST_SET}/${TEST_FILE}" ${URL}
+	curl -L -o "${TESTS_INPUT_DIRECTORY}/${TEST_SET}/${TEST_FILE}" "${URL}"
 done

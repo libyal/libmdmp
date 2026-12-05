@@ -19,8 +19,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <byte_stream.h>
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <narrow_string.h>
 #include <system_string.h>
 #include <types.h>
@@ -33,6 +35,7 @@
 #include "mdmp_test_functions.h"
 #include "mdmp_test_getopt.h"
 #include "mdmp_test_libbfio.h"
+#include "mdmp_test_libcdata.h"
 #include "mdmp_test_libcerror.h"
 #include "mdmp_test_libmdmp.h"
 #include "mdmp_test_macros.h"
@@ -40,6 +43,7 @@
 #include "mdmp_test_unused.h"
 
 #include "../libmdmp/libmdmp_file.h"
+#include "../libmdmp/libmdmp_io_handle.h"
 
 #if !defined( LIBMDMP_HAVE_BFIO )
 
@@ -201,7 +205,7 @@ int mdmp_test_file_initialize(
 	int result                      = 0;
 
 #if defined( HAVE_MDMP_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 1;
+	int number_of_malloc_fail_tests = 3;
 	int number_of_memset_fail_tests = 1;
 	int test_number                 = 0;
 #endif
@@ -435,6 +439,10 @@ int mdmp_test_file_open(
 	libmdmp_file_t *file     = NULL;
 	int result               = 0;
 
+#if defined( HAVE_MDMP_TEST_MEMORY )
+	int test_number          = 0;
+#endif
+
 	/* Initialize test
 	 */
 	result = mdmp_test_get_narrow_source(
@@ -542,6 +550,24 @@ int mdmp_test_file_open(
 	libcerror_error_free(
 	 &error );
 
+	result = libmdmp_file_open(
+	          file,
+	          narrow_source,
+	          0,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Test open when already opened
 	 */
 	result = libmdmp_file_open(
@@ -564,6 +590,104 @@ int mdmp_test_file_open(
 
 	/* Clean up
 	 */
+	result = libmdmp_file_free(
+	          &file,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "file",
+	 file );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test open with nonexistent file
+	 */
+	result = libmdmp_file_initialize(
+	          &file,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "file",
+	 file );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libmdmp_file_open(
+	          file,
+	          "nonexistent_mdmp_test_file.mdmp",
+	          LIBMDMP_OPEN_READ,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_MDMP_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < 4;
+	     test_number++ )
+	{
+		/* Test libmdmp_file_open with malloc failing
+		 */
+		mdmp_test_malloc_attempts_before_fail = test_number;
+
+		result = libmdmp_file_open(
+		          file,
+		          narrow_source,
+		          LIBMDMP_OPEN_READ,
+		          &error );
+
+		if( mdmp_test_malloc_attempts_before_fail != -1 )
+		{
+			mdmp_test_malloc_attempts_before_fail = -1;
+
+			if( result == 1 )
+			{
+				libmdmp_file_close(
+				 file,
+				 NULL );
+			}
+		}
+		else
+		{
+			MDMP_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			MDMP_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_MDMP_TEST_MEMORY ) */
+
 	result = libmdmp_file_free(
 	          &file,
 	          &error );
@@ -611,6 +735,10 @@ int mdmp_test_file_open_wide(
 	libcerror_error_t *error = NULL;
 	libmdmp_file_t *file     = NULL;
 	int result               = 0;
+
+#if defined( HAVE_MDMP_TEST_MEMORY )
+	int test_number          = 0;
+#endif
 
 	/* Initialize test
 	 */
@@ -719,6 +847,24 @@ int mdmp_test_file_open_wide(
 	libcerror_error_free(
 	 &error );
 
+	result = libmdmp_file_open_wide(
+	          file,
+	          wide_source,
+	          0,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Test open when already opened
 	 */
 	result = libmdmp_file_open_wide(
@@ -741,6 +887,104 @@ int mdmp_test_file_open_wide(
 
 	/* Clean up
 	 */
+	result = libmdmp_file_free(
+	          &file,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "file",
+	 file );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test open with nonexistent file
+	 */
+	result = libmdmp_file_initialize(
+	          &file,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "file",
+	 file );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libmdmp_file_open_wide(
+	          file,
+	          L"nonexistent_mdmp_test_file.mdmp",
+	          LIBMDMP_OPEN_READ,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_MDMP_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < 4;
+	     test_number++ )
+	{
+		/* Test libmdmp_file_open_wide with malloc failing
+		 */
+		mdmp_test_malloc_attempts_before_fail = test_number;
+
+		result = libmdmp_file_open_wide(
+		          file,
+		          wide_source,
+		          LIBMDMP_OPEN_READ,
+		          &error );
+
+		if( mdmp_test_malloc_attempts_before_fail != -1 )
+		{
+			mdmp_test_malloc_attempts_before_fail = -1;
+
+			if( result == 1 )
+			{
+				libmdmp_file_close(
+				 file,
+				 NULL );
+			}
+		}
+		else
+		{
+			MDMP_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			MDMP_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_MDMP_TEST_MEMORY ) */
+
 	result = libmdmp_file_free(
 	          &file,
 	          &error );
@@ -800,13 +1044,13 @@ int mdmp_test_file_open_file_io_handle(
 	 result,
 	 1 );
 
-        MDMP_TEST_ASSERT_IS_NOT_NULL(
-         "file_io_handle",
-         file_io_handle );
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
 
-        MDMP_TEST_ASSERT_IS_NULL(
-         "error",
-         error );
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	string_length = system_string_length(
 	                 source );
@@ -829,9 +1073,9 @@ int mdmp_test_file_open_file_io_handle(
 	 result,
 	 1 );
 
-        MDMP_TEST_ASSERT_IS_NULL(
-         "error",
-         error );
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	result = libmdmp_file_initialize(
 	          &file,
@@ -972,12 +1216,225 @@ int mdmp_test_file_open_file_io_handle(
 	 1 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
-         "file_io_handle",
-         file_io_handle );
+	 "file_io_handle",
+	 file_io_handle );
 
-        MDMP_TEST_ASSERT_IS_NULL(
-         "error",
-         error );
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test open error cases on unopened file
+	 */
+	result = libmdmp_file_initialize(
+	          &file,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "file",
+	 file );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libmdmp_file_open_file_io_handle(
+	          file,
+	          NULL,
+	          LIBMDMP_OPEN_READ,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbfio_file_initialize(
+	          &file_io_handle,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libmdmp_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libmdmp_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBMDMP_ACCESS_FLAG_WRITE,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test open when file IO handle fails to open
+	 */
+	result = libmdmp_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBMDMP_OPEN_READ,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test open with truncated memory handle (open succeeds, read fails, on_error closes handle)
+	 */
+	result = libbfio_memory_range_initialize(
+	          &file_io_handle,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_memory_range_set(
+	          file_io_handle,
+	          (uint8_t *) "BAD!",
+	          4,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libmdmp_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBMDMP_OPEN_READ,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libmdmp_file_free(
+	          &file,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "file",
+	 file );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	return( 1 );
 
@@ -1187,8 +1644,12 @@ on_error:
 int mdmp_test_file_signal_abort(
      libmdmp_file_t *file )
 {
-	libcerror_error_t *error = NULL;
-	int result               = 0;
+	libcerror_error_t *error       = NULL;
+	int result                     = 0;
+
+#if defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT )
+	libmdmp_io_handle_t *io_handle = NULL;
+#endif
 
 	/* Test regular cases
 	 */
@@ -1222,6 +1683,32 @@ int mdmp_test_file_signal_abort(
 
 	libcerror_error_free(
 	 &error );
+
+#if defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT )
+
+	io_handle = ( (libmdmp_internal_file_t *) file )->io_handle;
+
+	( (libmdmp_internal_file_t *) file )->io_handle = NULL;
+
+	result = libmdmp_file_signal_abort(
+	          file,
+	          &error );
+
+	( (libmdmp_internal_file_t *) file )->io_handle = io_handle;
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT ) */
 
 	return( 1 );
 
@@ -1319,7 +1806,7 @@ int mdmp_test_file_get_stream(
      libmdmp_file_t *file )
 {
 	libcerror_error_t *error = NULL;
-	libmdmp_stream_t *stream = 0;
+	libmdmp_stream_t *stream = NULL;
 	int result               = 0;
 
 	/* Test regular cases
@@ -1424,6 +1911,71 @@ int mdmp_test_file_get_stream(
 	libcerror_error_free(
 	 &error );
 
+	stream = (libmdmp_stream_t *) 0x12345678UL;
+
+	result = libmdmp_file_get_stream(
+	          file,
+	          0,
+	          &stream,
+	          &error );
+
+	stream = NULL;
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_MDMP_TEST_MEMORY )
+
+	/* Test libmdmp_file_get_stream with malloc failing
+	 */
+	mdmp_test_malloc_attempts_before_fail = 0;
+
+	result = libmdmp_file_get_stream(
+	          file,
+	          0,
+	          &stream,
+	          &error );
+
+	if( mdmp_test_malloc_attempts_before_fail != -1 )
+	{
+		mdmp_test_malloc_attempts_before_fail = -1;
+
+		if( stream != NULL )
+		{
+			libmdmp_stream_free(
+			 &stream,
+			 NULL );
+		}
+	}
+	else
+	{
+		MDMP_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		MDMP_TEST_ASSERT_IS_NULL(
+		 "stream",
+		 stream );
+
+		MDMP_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_MDMP_TEST_MEMORY ) */
+
 	return( 1 );
 
 on_error:
@@ -1434,6 +1986,807 @@ on_error:
 	}
 	return( 0 );
 }
+
+#if defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT )
+
+/* Tests the libmdmp_file_open_read function
+ * Returns 1 if successful or 0 if not
+ */
+int mdmp_test_file_open_read(
+     void )
+{
+	libcerror_error_t *error         = NULL;
+	libmdmp_internal_file_t internal_file;
+	libmdmp_io_handle_t *io_handle   = NULL;
+	libcdata_array_t *streams_array  = NULL;
+	libbfio_handle_t *file_io_handle = NULL;
+	uint8_t *image_data              = NULL;
+	int result                       = 0;
+	int number_of_entries            = 0;
+
+	/* Test error cases
+	 */
+	result = libmdmp_file_open_read(
+	          NULL,
+	          NULL,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	if( memory_set(
+	     &internal_file,
+	     0,
+	     sizeof( libmdmp_internal_file_t ) ) == NULL )
+	{
+		goto on_error;
+	}
+
+	result = libmdmp_file_open_read(
+	          &internal_file,
+	          NULL,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases
+	 */
+	image_data = (uint8_t *) memory_allocate(
+	                          80 );
+
+	if( image_data == NULL )
+	{
+		return( 0 );
+	}
+	if( memory_set(
+	     image_data,
+	     0,
+	     80 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	image_data[ 0 ] = 'M';
+	image_data[ 1 ] = 'D';
+	image_data[ 2 ] = 'M';
+	image_data[ 3 ] = 'P';
+
+	byte_stream_copy_from_uint16_little_endian(
+	 &( image_data[ 4 ] ),
+	 0x0203 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 8 ] ),
+	 2 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 12 ] ),
+	 32 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 32 ] ),
+	 3 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 36 ] ),
+	 16 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 40 ] ),
+	 56 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 44 ] ),
+	 4 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 48 ] ),
+	 8 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 52 ] ),
+	 72 );
+
+	if( memory_set(
+	     &( image_data[ 56 ] ),
+	     0x41,
+	     16 ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_set(
+	     &( image_data[ 72 ] ),
+	     0x42,
+	     8 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	result = mdmp_test_open_file_io_handle(
+	          &file_io_handle,
+	          image_data,
+	          80,
+	          &error );
+
+	if( result != 1 )
+	{
+		memory_free(
+		 image_data );
+
+		return( 0 );
+	}
+	result = libmdmp_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	if( result != 1 )
+	{
+		goto on_error;
+	}
+	internal_file.io_handle = io_handle;
+
+	result = libcdata_array_initialize(
+	          &streams_array,
+	          0,
+	          &error );
+
+	if( result != 1 )
+	{
+		goto on_error;
+	}
+	internal_file.streams_array = streams_array;
+
+	result = libmdmp_file_open_read(
+	          &internal_file,
+	          NULL,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libmdmp_file_open_read(
+	          &internal_file,
+	          file_io_handle,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "internal_file.file_header",
+	 internal_file.file_header );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	MDMP_TEST_ASSERT_EQUAL_UINT16(
+	 "internal_file.io_handle->version",
+	 internal_file.io_handle->version,
+	 0x0203 );
+
+	MDMP_TEST_ASSERT_EQUAL_UINT32(
+	 "internal_file.file_header->number_of_streams",
+	 internal_file.file_header->number_of_streams,
+	 2 );
+
+	MDMP_TEST_ASSERT_EQUAL_UINT32(
+	 "internal_file.file_header->streams_directory_offset",
+	 internal_file.file_header->streams_directory_offset,
+	 32 );
+
+	result = libcdata_array_get_number_of_entries(
+	          streams_array,
+	          &number_of_entries,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "number_of_entries",
+	 number_of_entries,
+	 2 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Calling the function again fails because the file header
+	 * value is already set
+	 */
+	result = libmdmp_file_open_read(
+	          &internal_file,
+	          file_io_handle,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	if( internal_file.file_header != NULL )
+	{
+		libmdmp_file_header_free(
+		 &( internal_file.file_header ),
+		 NULL );
+	}
+	if( streams_array != NULL )
+	{
+		libcdata_array_free(
+		 &streams_array,
+		 (int (*)(intptr_t **, libcerror_error_t **)) &libmdmp_stream_descriptor_free,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libmdmp_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		mdmp_test_close_file_io_handle(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( image_data != NULL )
+	{
+		memory_free(
+		 image_data );
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( internal_file.file_header != NULL )
+	{
+		libmdmp_file_header_free(
+		 &( internal_file.file_header ),
+		 NULL );
+	}
+	if( streams_array != NULL )
+	{
+		libcdata_array_free(
+		 &streams_array,
+		 (int (*)(intptr_t **, libcerror_error_t **)) &libmdmp_stream_descriptor_free,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libmdmp_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		mdmp_test_close_file_io_handle(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( image_data != NULL )
+	{
+		memory_free(
+		 image_data );
+	}
+	return( 0 );
+}
+
+/* Tests the libmdmp_file_get_stream_by_type function
+ * Returns 1 if successful or 0 if not
+ */
+int mdmp_test_file_get_stream_by_type(
+     void )
+{
+	libcerror_error_t *error         = NULL;
+	libmdmp_internal_file_t internal_file;
+	libmdmp_file_t *file             = NULL;
+	libmdmp_io_handle_t *io_handle   = NULL;
+	libmdmp_stream_t *stream         = NULL;
+	libcdata_array_t *streams_array  = NULL;
+	libbfio_handle_t *file_io_handle = NULL;
+	uint8_t *image_data              = NULL;
+	uint8_t *read_buffer             = NULL;
+	ssize_t read_count               = 0;
+	int result                       = 0;
+
+	/* Test regular cases
+	 */
+	image_data = (uint8_t *) memory_allocate(
+	                          80 );
+
+	if( image_data == NULL )
+	{
+		return( 0 );
+	}
+	if( memory_set(
+	     image_data,
+	     0,
+	     80 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	image_data[ 0 ] = 'M';
+	image_data[ 1 ] = 'D';
+	image_data[ 2 ] = 'M';
+	image_data[ 3 ] = 'P';
+
+	byte_stream_copy_from_uint16_little_endian(
+	 &( image_data[ 4 ] ),
+	 0x0203 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 8 ] ),
+	 2 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 12 ] ),
+	 32 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 32 ] ),
+	 3 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 36 ] ),
+	 16 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 40 ] ),
+	 56 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 44 ] ),
+	 4 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 48 ] ),
+	 8 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 52 ] ),
+	 72 );
+
+	if( memory_set(
+	     &( image_data[ 56 ] ),
+	     0x41,
+	     16 ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_set(
+	     &( image_data[ 72 ] ),
+	     0x42,
+	     8 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	result = mdmp_test_open_file_io_handle(
+	          &file_io_handle,
+	          image_data,
+	          80,
+	          &error );
+
+	if( result != 1 )
+	{
+		memory_free(
+		 image_data );
+
+		return( 0 );
+	}
+	result = libmdmp_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	if( result != 1 )
+	{
+		goto on_error;
+	}
+	if( memory_set(
+	     &internal_file,
+	     0,
+	     sizeof( libmdmp_internal_file_t ) ) == NULL )
+	{
+		goto on_error;
+	}
+
+	internal_file.io_handle = io_handle;
+	internal_file.file_io_handle = file_io_handle;
+
+	result = libcdata_array_initialize(
+	          &streams_array,
+	          0,
+	          &error );
+
+	if( result != 1 )
+	{
+		goto on_error;
+	}
+	internal_file.streams_array = streams_array;
+
+	result = libmdmp_file_open_read(
+	          &internal_file,
+	          file_io_handle,
+	          &error );
+
+	if( result != 1 )
+	{
+		goto on_error;
+	}
+	file = (libmdmp_file_t *) &internal_file;
+
+	result = libmdmp_file_get_stream_by_type(
+	          file,
+	          3,
+	          &stream,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	read_buffer = (uint8_t *) memory_allocate(
+	                           16 );
+
+	if( read_buffer == NULL )
+	{
+		goto on_error;
+	}
+	read_count = libmdmp_stream_read_buffer(
+	              stream,
+	              read_buffer,
+	              16,
+	              &error );
+
+	MDMP_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 16 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "memory_compare",
+	 memory_compare(
+	  read_buffer,
+	  &( image_data[ 56 ] ),
+	  16 ),
+	 0 );
+
+	result = libmdmp_stream_free(
+	          &stream,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "stream",
+	 stream );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libmdmp_file_get_stream_by_type(
+	          file,
+	          4,
+	          &stream,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	read_count = libmdmp_stream_read_buffer(
+	              stream,
+	              read_buffer,
+	              8,
+	              &error );
+
+	MDMP_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 8 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "memory_compare",
+	 memory_compare(
+	  read_buffer,
+	  &( image_data[ 72 ] ),
+	  8 ),
+	 0 );
+
+	result = libmdmp_stream_free(
+	          &stream,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "stream",
+	 stream );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libmdmp_file_get_stream_by_type(
+	          file,
+	          999,
+	          &stream,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "stream",
+	 stream );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libmdmp_file_get_stream_by_type(
+	          NULL,
+	          3,
+	          &stream,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "stream",
+	 stream );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libmdmp_file_get_stream_by_type(
+	          file,
+	          3,
+	          NULL,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	stream = (libmdmp_stream_t *) 0x12345678UL;
+
+	result = libmdmp_file_get_stream_by_type(
+	          file,
+	          3,
+	          &stream,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	stream = NULL;
+
+#if defined( HAVE_MDMP_TEST_MEMORY )
+
+	/* Test libmdmp_file_get_stream_by_type with malloc failing
+	 */
+	mdmp_test_malloc_attempts_before_fail = 0;
+
+	result = libmdmp_file_get_stream_by_type(
+	          file,
+	          3,
+	          &stream,
+	          &error );
+
+	if( mdmp_test_malloc_attempts_before_fail != -1 )
+	{
+		mdmp_test_malloc_attempts_before_fail = -1;
+
+		if( stream != NULL )
+		{
+			libmdmp_stream_free(
+			 &stream,
+			 NULL );
+		}
+	}
+	else
+	{
+		MDMP_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		MDMP_TEST_ASSERT_IS_NULL(
+		 "stream",
+		 stream );
+
+		MDMP_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_MDMP_TEST_MEMORY ) */
+
+	if( internal_file.file_header != NULL )
+	{
+		libmdmp_file_header_free(
+		 &( internal_file.file_header ),
+		 NULL );
+	}
+	if( streams_array != NULL )
+	{
+		libcdata_array_free(
+		 &streams_array,
+		 (int (*)(intptr_t **, libcerror_error_t **)) &libmdmp_stream_descriptor_free,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libmdmp_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		mdmp_test_close_file_io_handle(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( read_buffer != NULL )
+	{
+		memory_free(
+		 read_buffer );
+	}
+	if( image_data != NULL )
+	{
+		memory_free(
+		 image_data );
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( internal_file.file_header != NULL )
+	{
+		libmdmp_file_header_free(
+		 &( internal_file.file_header ),
+		 NULL );
+	}
+	if( stream != NULL )
+	{
+		libmdmp_stream_free(
+		 &stream,
+		 NULL );
+	}
+	if( streams_array != NULL )
+	{
+		libcdata_array_free(
+		 &streams_array,
+		 (int (*)(intptr_t **, libcerror_error_t **)) &libmdmp_stream_descriptor_free,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libmdmp_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		mdmp_test_close_file_io_handle(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( read_buffer != NULL )
+	{
+		memory_free(
+		 read_buffer );
+	}
+	if( image_data != NULL )
+	{
+		memory_free(
+		 image_data );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT ) */
 
 /* The main program
  */
@@ -1492,6 +2845,18 @@ int main(
 	 "libmdmp_file_free",
 	 mdmp_test_file_free );
 
+#if defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT )
+
+	MDMP_TEST_RUN(
+	 "libmdmp_file_open_read",
+	 mdmp_test_file_open_read );
+
+	MDMP_TEST_RUN(
+	 "libmdmp_file_get_stream_by_type",
+	 mdmp_test_file_get_stream_by_type );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT ) */
+
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 	if( source != NULL )
 	{
@@ -1504,13 +2869,13 @@ int main(
 		 result,
 		 1 );
 
-	        MDMP_TEST_ASSERT_IS_NOT_NULL(
-	         "file_io_handle",
-	         file_io_handle );
+		MDMP_TEST_ASSERT_IS_NOT_NULL(
+		 "file_io_handle",
+		 file_io_handle );
 
-	        MDMP_TEST_ASSERT_IS_NULL(
-	         "error",
-	         error );
+		MDMP_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
 
 		string_length = system_string_length(
 		                 source );
@@ -1533,9 +2898,9 @@ int main(
 		 result,
 		 1 );
 
-	        MDMP_TEST_ASSERT_IS_NULL(
-	         "error",
-	         error );
+		MDMP_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
 
 		result = libmdmp_check_file_signature_file_io_handle(
 		          file_io_handle,
@@ -1605,12 +2970,6 @@ int main(
 		 mdmp_test_file_signal_abort,
 		 file );
 
-#if defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT )
-
-		/* TODO: add tests for libmdmp_file_open_read */
-
-#endif /* defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT ) */
-
 		MDMP_TEST_RUN_WITH_ARGS(
 		 "libmdmp_file_get_number_of_streams",
 		 mdmp_test_file_get_number_of_streams,
@@ -1620,8 +2979,6 @@ int main(
 		 "libmdmp_file_get_stream",
 		 mdmp_test_file_get_stream,
 		 file );
-
-		/* TODO: add tests for libmdmp_file_get_stream_by_type */
 
 		/* Clean up
 		 */
@@ -1654,12 +3011,12 @@ int main(
 		 1 );
 
 		MDMP_TEST_ASSERT_IS_NULL(
-	         "file_io_handle",
-	         file_io_handle );
+		 "file_io_handle",
+		 file_io_handle );
 
-	        MDMP_TEST_ASSERT_IS_NULL(
-	         "error",
-	         error );
+		MDMP_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
 	}
 #endif /* !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 ) */
 

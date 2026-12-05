@@ -206,7 +206,15 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\tests\mdmp_test_libclocale.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\tests\mdmp_test_libmdmp.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\tests\mdmp_test_libuna.h"
 				>
 			</File>
 			<File

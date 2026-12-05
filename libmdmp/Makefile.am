@@ -65,9 +65,9 @@ libmdmp_la_LIBADD = \
 libmdmp_la_LDFLAGS = -no-undefined -version-info 1:0:0
 
 EXTRA_DIST = \
-	libmdmp_definitions.h.in \
 	libmdmp.rc \
-	libmdmp.rc.in
+	libmdmp.rc.in \
+	libmdmp_definitions.h.in
 
 DISTCLEANFILES = \
 	libmdmp_definitions.h \

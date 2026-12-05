@@ -30,8 +30,8 @@ mdmpinfo_SOURCES = \
 	mdmptools_libcnotify.h \
 	mdmptools_libmdmp.h \
 	mdmptools_libuna.h \
-	mdmptools_signal.c mdmptools_signal.h \
 	mdmptools_output.c mdmptools_output.h \
+	mdmptools_signal.c mdmptools_signal.h \
 	mdmptools_unused.h
 
 mdmpinfo_LDADD = \

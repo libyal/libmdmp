@@ -28,6 +28,10 @@
 #include "mdmp_test_libbfio.h"
 #include "mdmp_test_libcerror.h"
 
+#if defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT )
+#include "../libmdmp/libmdmp_stream.h"
+#endif
+
 #if defined( __cplusplus )
 extern "C" {
 #endif
@@ -57,6 +61,18 @@ int mdmp_test_open_file_io_handle(
 int mdmp_test_close_file_io_handle(
      libbfio_handle_t **file_io_handle,
      libcerror_error_t **error );
+
+#if defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT )
+
+int mdmp_test_open_test_stream(
+     libmdmp_stream_t **stream,
+     libbfio_handle_t **file_io_handle,
+     libmdmp_stream_descriptor_t **stream_descriptor,
+     uint8_t *data,
+     size_t data_size,
+     libcerror_error_t **error );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT ) */
 
 #if defined( __cplusplus )
 }

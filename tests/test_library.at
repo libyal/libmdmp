@@ -33,7 +33,7 @@ SETUP_HELPER_FUNCTIONS
 
 RUN_TEST_BINARIES(
   [SKIP_LIBRARY_TESTS],
-  [error file_header io_handle notify stream stream_descriptor stream_io_handle])
+  [debug error file_header io_handle notify stream stream_descriptor stream_io_handle])
 
 RUN_TEST_BINARIES_WITH_INPUT(
   [SKIP_LIBRARY_TESTS],

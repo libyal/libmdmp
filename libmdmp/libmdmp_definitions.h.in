@@ -51,19 +51,25 @@
 enum LIBMDMP_ACCESS_FLAGS
 {
 	LIBMDMP_ACCESS_FLAG_READ			= 0x01,
-/* Reserved: not supported yet */
+
+	/* Reserved: not supported yet
+	 */
 	LIBMDMP_ACCESS_FLAG_WRITE			= 0x02
 };
 
 /* The file access macros
  */
 #define LIBMDMP_OPEN_READ				( LIBMDMP_ACCESS_FLAG_READ )
-/* Reserved: not supported yet */
+
+/* Reserved: not supported yet
+ */
 #define LIBMDMP_OPEN_WRITE				( LIBMDMP_ACCESS_FLAG_WRITE )
-/* Reserved: not supported yet */
+
+/* Reserved: not supported yet
+ */
 #define LIBMDMP_OPEN_READ_WRITE				( LIBMDMP_ACCESS_FLAG_READ | LIBMDMP_ACCESS_FLAG_WRITE )
 
-#endif
+#endif /* !defined( HAVE_LOCAL_LIBMDMP ) */
 
-#endif
+#endif /* !defined( _LIBMDMP_INTERNAL_DEFINITIONS_H ) */
 

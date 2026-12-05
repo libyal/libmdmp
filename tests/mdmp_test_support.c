@@ -210,6 +210,10 @@ int mdmp_test_check_file_signature(
 	libcerror_error_t *error = NULL;
 	int result               = 0;
 
+#if defined( HAVE_MDMP_TEST_MEMORY )
+	int test_number          = 0;
+#endif
+
 	if( source != NULL )
 	{
 		/* Initialize test
@@ -278,35 +282,56 @@ int mdmp_test_check_file_signature(
 	libcerror_error_free(
 	 &error );
 
+	result = libmdmp_check_file_signature(
+	          "nonexistent_mdmp_test_file.mdmp",
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	if( source != NULL )
 	{
 #if defined( HAVE_MDMP_TEST_MEMORY )
 
-		/* Test libmdmp_check_file_signature with malloc failing in libbfio_file_initialize
-		 */
-		mdmp_test_malloc_attempts_before_fail = 0;
-
-		result = libmdmp_check_file_signature(
-		          narrow_source,
-		          &error );
-
-		if( mdmp_test_malloc_attempts_before_fail != -1 )
+		for( test_number = 0;
+		     test_number < 3;
+		     test_number++ )
 		{
-			mdmp_test_malloc_attempts_before_fail = -1;
-		}
-		else
-		{
-			MDMP_TEST_ASSERT_EQUAL_INT(
-			 "result",
-			 result,
-			 -1 );
+			/* Test libmdmp_check_file_signature with malloc failing
+			 */
+			mdmp_test_malloc_attempts_before_fail = test_number;
 
-			MDMP_TEST_ASSERT_IS_NOT_NULL(
-			 "error",
-			 error );
+			result = libmdmp_check_file_signature(
+			          narrow_source,
+			          &error );
 
-			libcerror_error_free(
-			 &error );
+			if( mdmp_test_malloc_attempts_before_fail != -1 )
+			{
+				mdmp_test_malloc_attempts_before_fail = -1;
+			}
+			else
+			{
+				MDMP_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 -1 );
+
+				MDMP_TEST_ASSERT_IS_NOT_NULL(
+				 "error",
+				 error );
+
+				libcerror_error_free(
+				 &error );
+			}
 		}
 #endif /* defined( HAVE_MDMP_TEST_MEMORY ) */
 	}
@@ -333,6 +358,10 @@ int mdmp_test_check_file_signature_wide(
 
 	libcerror_error_t *error = NULL;
 	int result               = 0;
+
+#if defined( HAVE_MDMP_TEST_MEMORY )
+	int test_number          = 0;
+#endif
 
 	if( source != NULL )
 	{
@@ -402,35 +431,56 @@ int mdmp_test_check_file_signature_wide(
 	libcerror_error_free(
 	 &error );
 
+	result = libmdmp_check_file_signature_wide(
+	          L"nonexistent_mdmp_test_file.mdmp",
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	if( source != NULL )
 	{
 #if defined( HAVE_MDMP_TEST_MEMORY )
 
-		/* Test libmdmp_check_file_signature_wide with malloc failing in libbfio_file_initialize
-		 */
-		mdmp_test_malloc_attempts_before_fail = 0;
-
-		result = libmdmp_check_file_signature_wide(
-		          wide_source,
-		          &error );
-
-		if( mdmp_test_malloc_attempts_before_fail != -1 )
+		for( test_number = 0;
+		     test_number < 3;
+		     test_number++ )
 		{
-			mdmp_test_malloc_attempts_before_fail = -1;
-		}
-		else
-		{
-			MDMP_TEST_ASSERT_EQUAL_INT(
-			 "result",
-			 result,
-			 -1 );
+			/* Test libmdmp_check_file_signature_wide with malloc failing
+			 */
+			mdmp_test_malloc_attempts_before_fail = test_number;
 
-			MDMP_TEST_ASSERT_IS_NOT_NULL(
-			 "error",
-			 error );
+			result = libmdmp_check_file_signature_wide(
+			          wide_source,
+			          &error );
 
-			libcerror_error_free(
-			 &error );
+			if( mdmp_test_malloc_attempts_before_fail != -1 )
+			{
+				mdmp_test_malloc_attempts_before_fail = -1;
+			}
+			else
+			{
+				MDMP_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 -1 );
+
+				MDMP_TEST_ASSERT_IS_NOT_NULL(
+				 "error",
+				 error );
+
+				libcerror_error_free(
+				 &error );
+			}
 		}
 #endif /* defined( HAVE_MDMP_TEST_MEMORY ) */
 	}
@@ -691,6 +741,194 @@ int mdmp_test_check_file_signature_file_io_handle(
 	 "result",
 	 result,
 	 0 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test check file signature with closed valid handle
+	 */
+	empty_block[ 0 ] = 'M';
+	empty_block[ 1 ] = 'D';
+	empty_block[ 2 ] = 'M';
+	empty_block[ 3 ] = 'P';
+
+	result = libbfio_memory_range_initialize(
+	          &file_io_handle,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_memory_range_set(
+	          file_io_handle,
+	          empty_block,
+	          4,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libmdmp_check_file_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test check file signature with closed handle and data too small
+	 */
+	result = libbfio_memory_range_initialize(
+	          &file_io_handle,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_memory_range_set(
+	          file_io_handle,
+	          empty_block,
+	          1,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libmdmp_check_file_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test check file signature with closed handle that fails to open
+	 */
+	result = libbfio_file_initialize(
+	          &file_io_handle,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libmdmp_check_file_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "file_io_handle",
+	 file_io_handle );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",

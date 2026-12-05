@@ -154,7 +154,8 @@ const char *libmdmp_debug_get_stream_type(
 {
 	switch( stream_type )
 	{
-/* TODO add descriptive names */
+		/* TODO add descriptive names
+		 */
 		case 0:
 			return( "UnusedStream" );
 		case 1:
@@ -276,5 +277,5 @@ int libmdmp_debug_print_read_offsets(
 	return( 1 );
 }
 
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 

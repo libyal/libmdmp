@@ -23,8 +23,6 @@
 #include <file_stream.h>
 #include <types.h>
 
-#include <stdio.h>
-
 #if defined( HAVE_IO_H ) || defined( WINAPI )
 #include <io.h>
 #endif
@@ -91,11 +89,14 @@ int main(
 	 "mdmptools_output_initialize",
 	 mdmp_test_tools_output_initialize )
 
-	/* TODO add tests for mdmptools_output_copyright_fprint */
+	/* TODO add tests for mdmptools_output_copyright_fprint
+	 */
 
-	/* TODO add tests for mdmptools_output_version_fprint */
+	/* TODO add tests for mdmptools_output_version_fprint
+	 */
 
-	/* TODO add tests for mdmptools_output_version_detailed_fprint */
+	/* TODO add tests for mdmptools_output_version_detailed_fprint
+	 */
 
 	return( EXIT_SUCCESS );
 
