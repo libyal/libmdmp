@@ -43,6 +43,76 @@
 
 #if defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT )
 
+/* Generates the test image data
+ * The generated image data consists of a minimal MDMP streams directory,
+ * with two stream descriptors.
+ * Returns newly allocated image data or NULL
+ */
+static uint8_t *mdmp_test_io_handle_generate_image_data(
+      void )
+{
+	uint8_t *image_data = NULL;
+
+	image_data = memory_allocate(
+	               72 );
+
+	if( image_data == NULL )
+	{
+		return( NULL );
+	}
+	if( memory_set(
+	     image_data,
+	     0,
+	     72 ) == NULL )
+	{
+		memory_free(
+		 image_data );
+
+		return( NULL );
+	}
+	byte_stream_copy_from_uint32_little_endian(
+	 image_data,
+	 3 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 4 ] ),
+	 16 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 8 ] ),
+	 32 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 12 ] ),
+	 4 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 16 ] ),
+	 8 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 20 ] ),
+	 64 );
+
+	if( memory_set(
+	     &( image_data[ 32 ] ),
+	     0x41,
+	     16 ) == NULL )
+	{
+		memory_free(
+		 image_data );
+
+		return( NULL );
+	}
+	if( memory_set(
+	     &( image_data[ 64 ] ),
+	     0x42,
+	     8 ) == NULL )
+	{
+		memory_free(
+		 image_data );
+
+		return( NULL );
+	}
+	return( image_data );
+}
+
 /* Tests the libmdmp_io_handle_initialize function
  * Returns 1 if successful or 0 if not
  */
@@ -420,6 +490,7 @@ int mdmp_test_io_handle_read_streams_directory(
 	uint8_t *read_buffer                           = NULL;
 	ssize_t read_count                             = 0;
 	int number_of_entries                          = 0;
+	void *memset_result                            = NULL;
 	int result                                     = 0;
 
 #if defined( HAVE_MDMP_TEST_MEMORY )
@@ -428,55 +499,11 @@ int mdmp_test_io_handle_read_streams_directory(
 
 	/* Test regular cases
 	 */
-	image_data = (uint8_t *) memory_allocate(
-	                          72 );
+	image_data = mdmp_test_io_handle_generate_image_data();
 
-	if( image_data == NULL )
-	{
-		return( 0 );
-	}
-	if( memory_set(
-	     image_data,
-	     0,
-	     72 ) == NULL )
-	{
-		goto on_error;
-	}
-
-	byte_stream_copy_from_uint32_little_endian(
-	 image_data,
-	 3 );
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 4 ] ),
-	 16 );
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 8 ] ),
-	 32 );
-
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 12 ] ),
-	 4 );
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 16 ] ),
-	 8 );
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 20 ] ),
-	 64 );
-
-	if( memory_set(
-	     &( image_data[ 32 ] ),
-	     0x41,
-	     16 ) == NULL )
-	{
-		goto on_error;
-	}
-	if( memory_set(
-	     &( image_data[ 64 ] ),
-	     0x42,
-	     8 ) == NULL )
-	{
-		goto on_error;
-	}
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "image_data",
+	 image_data );
 
 	result = mdmp_test_open_file_io_handle(
 	          &file_io_handle,
@@ -582,10 +609,10 @@ int mdmp_test_io_handle_read_streams_directory(
 	read_buffer = (uint8_t *) memory_allocate(
 	                           16 );
 
-	if( read_buffer == NULL )
-	{
-		goto on_error;
-	}
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "read_buffer",
+	 read_buffer );
+
 	read_count = libmdmp_stream_read_buffer(
 	              stream,
 	              read_buffer,
@@ -595,18 +622,20 @@ int mdmp_test_io_handle_read_streams_directory(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
 	 read_count,
-	 16 );
+	 (ssize_t) 16 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
 
+	result = memory_compare(
+	          read_buffer,
+	          &( image_data[ 32 ] ),
+	          16 );
+
 	MDMP_TEST_ASSERT_EQUAL_INT(
-	 "memory_compare",
-	 memory_compare(
-	  read_buffer,
-	  &( image_data[ 32 ] ),
-	  16 ),
+	 "result",
+	 result,
 	 0 );
 
 	result = libmdmp_stream_free(
@@ -666,18 +695,20 @@ int mdmp_test_io_handle_read_streams_directory(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
 	 read_count,
-	 8 );
+	 (ssize_t) 8 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
 
+	result = memory_compare(
+	          read_buffer,
+	          &( image_data[ 64 ] ),
+	          8 );
+
 	MDMP_TEST_ASSERT_EQUAL_INT(
-	 "memory_compare",
-	 memory_compare(
-	  read_buffer,
-	  &( image_data[ 64 ] ),
-	  8 ),
+	 "result",
+	 result,
 	 0 );
 
 	result = libmdmp_stream_free(
@@ -907,13 +938,14 @@ int mdmp_test_io_handle_read_streams_directory(
 	{
 		goto on_error;
 	}
-	if( memory_set(
-	     image_data,
-	     0,
-	     24 ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 image_data,
+	                 0,
+	                 24 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	result = libmdmp_io_handle_read_streams_directory(
 	          io_handle,
@@ -1044,34 +1076,24 @@ int mdmp_test_io_handle_read_segment_data(
 	uint8_t *data                    = NULL;
 	uint8_t *read_buffer             = NULL;
 	ssize_t read_count               = 0;
-	size_t index                     = 0;
 	int result                       = 0;
 
 	/* Test regular cases
 	 */
-	data = (uint8_t *) memory_allocate(
-	                    16 );
+	data = mdmp_test_generate_sequential_data(
+	        16 );
 
-	if( data == NULL )
-	{
-		return( 0 );
-	}
-	for( index = 0;
-	     index < 16;
-	     index++ )
-	{
-		data[ index ] = (uint8_t ) index;
-	}
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "data",
+	 data );
+
 	read_buffer = (uint8_t *) memory_allocate(
 	                           16 );
 
-	if( read_buffer == NULL )
-	{
-		memory_free(
-		 data );
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "read_buffer",
+	 read_buffer );
 
-		return( 0 );
-	}
 	result = mdmp_test_open_file_io_handle(
 	          &file_io_handle,
 	          data,
@@ -1101,18 +1123,20 @@ int mdmp_test_io_handle_read_segment_data(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
 	 read_count,
-	 8 );
+	 (ssize_t) 8 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
 
+	result = memory_compare(
+	          read_buffer,
+	          data,
+	          8 );
+
 	MDMP_TEST_ASSERT_EQUAL_INT(
-	 "memory_compare",
-	 memory_compare(
-	  read_buffer,
-	  data,
-	  8 ),
+	 "result",
+	 result,
 	 0 );
 
 	read_count = libmdmp_io_handle_read_segment_data(
@@ -1129,18 +1153,20 @@ int mdmp_test_io_handle_read_segment_data(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
 	 read_count,
-	 8 );
+	 (ssize_t) 8 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
 
+	result = memory_compare(
+	          read_buffer,
+	          &( data[ 8 ] ),
+	          8 );
+
 	MDMP_TEST_ASSERT_EQUAL_INT(
-	 "memory_compare",
-	 memory_compare(
-	  read_buffer,
-	  &( data[ 8 ] ),
-	  8 ),
+	 "result",
+	 result,
 	 0 );
 
 	/* Test error cases
@@ -1159,7 +1185,7 @@ int mdmp_test_io_handle_read_segment_data(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
 	 read_count,
-	 -1 );
+	 (ssize_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1184,7 +1210,7 @@ int mdmp_test_io_handle_read_segment_data(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
 	 read_count,
-	 -1 );
+	 (ssize_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1243,34 +1269,24 @@ int mdmp_test_io_handle_seek_segment_offset(
 	uint8_t *read_buffer             = NULL;
 	off64_t offset                   = 0;
 	ssize_t read_count               = 0;
-	size_t index                     = 0;
 	int result                       = 0;
 
 	/* Test regular cases
 	 */
-	data = (uint8_t *) memory_allocate(
-	                    16 );
+	data = mdmp_test_generate_sequential_data(
+	        16 );
 
-	if( data == NULL )
-	{
-		return( 0 );
-	}
-	for( index = 0;
-	     index < 16;
-	     index++ )
-	{
-		data[ index ] = (uint8_t ) index;
-	}
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "data",
+	 data );
+
 	read_buffer = (uint8_t *) memory_allocate(
 	                           4 );
 
-	if( read_buffer == NULL )
-	{
-		memory_free(
-		 data );
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "read_buffer",
+	 read_buffer );
 
-		return( 0 );
-	}
 	result = mdmp_test_open_file_io_handle(
 	          &file_io_handle,
 	          data,
@@ -1297,7 +1313,7 @@ int mdmp_test_io_handle_seek_segment_offset(
 	MDMP_TEST_ASSERT_EQUAL_INT64(
 	 "offset",
 	 offset,
-	 4 );
+	 (int64_t) 4 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -1317,18 +1333,20 @@ int mdmp_test_io_handle_seek_segment_offset(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
 	 read_count,
-	 4 );
+	 (ssize_t) 4 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
 
+	result = memory_compare(
+	          read_buffer,
+	          &( data[ 4 ] ),
+	          4 );
+
 	MDMP_TEST_ASSERT_EQUAL_INT(
-	 "memory_compare",
-	 memory_compare(
-	  read_buffer,
-	  &( data[ 4 ] ),
-	  4 ),
+	 "result",
+	 result,
 	 0 );
 
 	offset = libmdmp_io_handle_seek_segment_offset(
@@ -1342,7 +1360,7 @@ int mdmp_test_io_handle_seek_segment_offset(
 	MDMP_TEST_ASSERT_EQUAL_INT64(
 	 "offset",
 	 offset,
-	 0 );
+	 (int64_t) 0 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -1362,18 +1380,20 @@ int mdmp_test_io_handle_seek_segment_offset(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
 	 read_count,
-	 4 );
+	 (ssize_t) 4 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
 
+	result = memory_compare(
+	          read_buffer,
+	          data,
+	          4 );
+
 	MDMP_TEST_ASSERT_EQUAL_INT(
-	 "memory_compare",
-	 memory_compare(
-	  read_buffer,
-	  data,
-	  4 ),
+	 "result",
+	 result,
 	 0 );
 
 	/* Seeking beyond the end of the file succeeds,
@@ -1390,7 +1410,7 @@ int mdmp_test_io_handle_seek_segment_offset(
 	MDMP_TEST_ASSERT_EQUAL_INT64(
 	 "offset",
 	 offset,
-	 32 );
+	 (int64_t) 32 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -1410,7 +1430,7 @@ int mdmp_test_io_handle_seek_segment_offset(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
 	 read_count,
-	 -1 );
+	 (ssize_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1432,7 +1452,7 @@ int mdmp_test_io_handle_seek_segment_offset(
 	MDMP_TEST_ASSERT_EQUAL_INT64(
 	 "offset",
 	 offset,
-	 -1 );
+	 (int64_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1452,7 +1472,7 @@ int mdmp_test_io_handle_seek_segment_offset(
 	MDMP_TEST_ASSERT_EQUAL_INT64(
 	 "offset",
 	 offset,
-	 -1 );
+	 (int64_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",

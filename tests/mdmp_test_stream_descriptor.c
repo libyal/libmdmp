@@ -289,24 +289,18 @@ int mdmp_test_stream_descriptor_set_data_range(
 	off64_t start_offset                           = 0;
 	size64_t size                                  = 0;
 	ssize_t read_count                             = 0;
-	size_t index                                   = 0;
+	void *memset_result                            = NULL;
 	int result                                     = 0;
 
 	/* Test regular cases
 	 */
-	data = (uint8_t *) memory_allocate(
-	                    32 );
+	data = mdmp_test_generate_sequential_data(
+	        32 );
 
-	if( data == NULL )
-	{
-		return( 0 );
-	}
-	for( index = 0;
-	     index < 32;
-	     index++ )
-	{
-		data[ index ] = (uint8_t ) index;
-	}
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "data",
+	 data );
+
 	result = libmdmp_stream_descriptor_initialize(
 	          &stream_descriptor,
 	          &error );
@@ -369,7 +363,7 @@ int mdmp_test_stream_descriptor_set_data_range(
 	MDMP_TEST_ASSERT_EQUAL_UINT64(
 	 "size",
 	 size,
-	 16 );
+	 (uint64_t) 16 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -388,7 +382,7 @@ int mdmp_test_stream_descriptor_set_data_range(
 	MDMP_TEST_ASSERT_EQUAL_INT64(
 	 "start_offset",
 	 start_offset,
-	 8 );
+	 (int64_t) 8 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -397,10 +391,10 @@ int mdmp_test_stream_descriptor_set_data_range(
 	read_buffer = (uint8_t *) memory_allocate(
 	                           16 );
 
-	if( read_buffer == NULL )
-	{
-		goto on_error;
-	}
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "read_buffer",
+	 read_buffer );
+
 	read_count = libmdmp_stream_read_buffer(
 	              stream,
 	              read_buffer,
@@ -410,18 +404,20 @@ int mdmp_test_stream_descriptor_set_data_range(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
 	 read_count,
-	 16 );
+	 (ssize_t) 16 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
 
+	result = memory_compare(
+	          read_buffer,
+	          &( data[ 8 ] ),
+	          16 );
+
 	MDMP_TEST_ASSERT_EQUAL_INT(
-	 "memory_compare",
-	 memory_compare(
-	  read_buffer,
-	  &( data[ 8 ] ),
-	  16 ),
+	 "result",
+	 result,
 	 0 );
 
 	/* Test error cases
@@ -462,13 +458,14 @@ int mdmp_test_stream_descriptor_set_data_range(
 	libcerror_error_free(
 	 &error );
 
-	if( memory_set(
-	     &null_stream_descriptor,
-	     0,
-	     sizeof( libmdmp_stream_descriptor_t ) ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 &null_stream_descriptor,
+	                 0,
+	                 sizeof( libmdmp_stream_descriptor_t ) );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	result = libmdmp_stream_descriptor_set_data_range(
 	          &null_stream_descriptor,

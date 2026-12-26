@@ -118,17 +118,20 @@ int mdmp_test_debug_print_read_offsets(
 	libbfio_handle_t *file_io_handle = NULL;
 	libcerror_error_t *error         = NULL;
 	ssize_t read_count               = 0;
+	void *memset_result              = NULL;
 	int result                       = 0;
 
 	/* Initialize test
 	 */
-	if( memory_set(
-	     data,
-	     0,
-	     16 ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 data,
+	                 0,
+	                 16 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
 	result = mdmp_test_open_file_io_handle(
 	          &file_io_handle,
 	          data,
@@ -171,7 +174,7 @@ int mdmp_test_debug_print_read_offsets(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
 	 read_count,
-	 16 );
+	 (ssize_t) 16 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",

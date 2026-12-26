@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <narrow_string.h>
 #include <system_string.h>
 #include <types.h>
@@ -35,6 +36,60 @@
 #include "mdmp_test_libcerror.h"
 #include "mdmp_test_libclocale.h"
 #include "mdmp_test_libuna.h"
+
+/* Generates test data
+ * The generated data consists of a sequence of bytes, where the value of
+ * each byte is equal to its index.
+ * Returns newly allocated test data or NULL
+ */
+uint8_t *mdmp_test_generate_sequential_data(
+          size_t data_size )
+{
+	uint8_t *data = NULL;
+	size_t index  = 0;
+
+	data = memory_allocate(
+	        data_size );
+
+	if( data != NULL )
+	{
+		for( index = 0;
+		     index < data_size;
+		     index++ )
+		{
+			data[ index ] = (uint8_t) index;
+		}
+	}
+	return( data );
+}
+
+/* Generates zeroed test data
+ * The generated data consists of bytes that are all set to 0.
+ * Returns newly allocated test data or NULL
+ */
+uint8_t *mdmp_test_generate_zeroed_data(
+          size_t data_size )
+{
+	uint8_t *data = NULL;
+
+	data = memory_allocate(
+	        data_size );
+
+	if( data != NULL )
+	{
+		if( memory_set(
+		     data,
+		     0,
+		     data_size ) == NULL )
+		{
+			memory_free(
+			 data );
+
+			data = NULL;
+		}
+	}
+	return( data );
+}
 
 /* Retrieves source as a narrow string
  * Returns 1 if successful or -1 on error

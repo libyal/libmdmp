@@ -137,6 +137,7 @@ stamp-h[1-9]
 /tests/atconfig
 /tests/atlocal
 /tests/input
+/tests/mdmp_test_debug
 /tests/mdmp_test_error
 /tests/mdmp_test_file
 /tests/mdmp_test_file_header

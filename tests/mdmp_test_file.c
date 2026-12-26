@@ -1989,20 +1989,124 @@ on_error:
 
 #if defined( __GNUC__ ) && !defined( LIBMDMP_DLL_IMPORT )
 
+/* Generates the test image data
+ * The generated image data consists of a minimal MDMP file image, with
+ * two streams: one data stream and one empty stream.
+ * Returns newly allocated image data or NULL
+ */
+static uint8_t *mdmp_test_file_generate_image_data(
+      void )
+{
+	uint8_t *image_data = NULL;
+
+	image_data = memory_allocate(
+	               80 );
+
+	if( image_data == NULL )
+	{
+		return( NULL );
+	}
+	if( memory_set(
+	     image_data,
+	     0,
+	     80 ) == NULL )
+	{
+		memory_free(
+		 image_data );
+
+		return( NULL );
+	}
+	image_data[ 0 ] = 'M';
+	image_data[ 1 ] = 'D';
+	image_data[ 2 ] = 'M';
+	image_data[ 3 ] = 'P';
+
+	byte_stream_copy_from_uint16_little_endian(
+	 &( image_data[ 4 ] ),
+	 0x0203 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 8 ] ),
+	 2 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 12 ] ),
+	 32 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 32 ] ),
+	 3 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 36 ] ),
+	 16 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 40 ] ),
+	 56 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 44 ] ),
+	 4 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 48 ] ),
+	 8 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( image_data[ 52 ] ),
+	 72 );
+
+	if( memory_set(
+	     &( image_data[ 56 ] ),
+	     0x41,
+	     16 ) == NULL )
+	{
+		memory_free(
+		 image_data );
+
+		return( NULL );
+	}
+	if( memory_set(
+	     &( image_data[ 72 ] ),
+	     0x42,
+	     8 ) == NULL )
+	{
+		memory_free(
+		 image_data );
+
+		return( NULL );
+	}
+	return( image_data );
+}
+
 /* Tests the libmdmp_file_open_read function
  * Returns 1 if successful or 0 if not
  */
 int mdmp_test_file_open_read(
      void )
 {
-	libcerror_error_t *error         = NULL;
 	libmdmp_internal_file_t internal_file;
+
+	libcerror_error_t *error         = NULL;
 	libmdmp_io_handle_t *io_handle   = NULL;
 	libcdata_array_t *streams_array  = NULL;
 	libbfio_handle_t *file_io_handle = NULL;
 	uint8_t *image_data              = NULL;
+	void *memset_result              = NULL;
 	int result                       = 0;
 	int number_of_entries            = 0;
+
+	/* Initialize test
+	 */
+	memset_result = memory_set(
+	                 &internal_file,
+	                 0,
+	                 sizeof( libmdmp_internal_file_t ) );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	/* Test error cases
 	 */
@@ -2023,14 +2127,6 @@ int mdmp_test_file_open_read(
 	libcerror_error_free(
 	 &error );
 
-	if( memory_set(
-	     &internal_file,
-	     0,
-	     sizeof( libmdmp_internal_file_t ) ) == NULL )
-	{
-		goto on_error;
-	}
-
 	result = libmdmp_file_open_read(
 	          &internal_file,
 	          NULL,
@@ -2050,70 +2146,11 @@ int mdmp_test_file_open_read(
 
 	/* Test regular cases
 	 */
-	image_data = (uint8_t *) memory_allocate(
-	                          80 );
+	image_data = mdmp_test_file_generate_image_data();
 
-	if( image_data == NULL )
-	{
-		return( 0 );
-	}
-	if( memory_set(
-	     image_data,
-	     0,
-	     80 ) == NULL )
-	{
-		goto on_error;
-	}
-
-	image_data[ 0 ] = 'M';
-	image_data[ 1 ] = 'D';
-	image_data[ 2 ] = 'M';
-	image_data[ 3 ] = 'P';
-
-	byte_stream_copy_from_uint16_little_endian(
-	 &( image_data[ 4 ] ),
-	 0x0203 );
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 8 ] ),
-	 2 );
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 12 ] ),
-	 32 );
-
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 32 ] ),
-	 3 );
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 36 ] ),
-	 16 );
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 40 ] ),
-	 56 );
-
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 44 ] ),
-	 4 );
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 48 ] ),
-	 8 );
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 52 ] ),
-	 72 );
-
-	if( memory_set(
-	     &( image_data[ 56 ] ),
-	     0x41,
-	     16 ) == NULL )
-	{
-		goto on_error;
-	}
-	if( memory_set(
-	     &( image_data[ 72 ] ),
-	     0x42,
-	     8 ) == NULL )
-	{
-		goto on_error;
-	}
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "image_data",
+	 image_data );
 
 	result = mdmp_test_open_file_io_handle(
 	          &file_io_handle,
@@ -2121,21 +2158,20 @@ int mdmp_test_file_open_read(
 	          80,
 	          &error );
 
-	if( result != 1 )
-	{
-		memory_free(
-		 image_data );
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		return( 0 );
-	}
 	result = libmdmp_io_handle_initialize(
 	          &io_handle,
 	          &error );
 
-	if( result != 1 )
-	{
-		goto on_error;
-	}
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
 	internal_file.io_handle = io_handle;
 
 	result = libcdata_array_initialize(
@@ -2143,10 +2179,11 @@ int mdmp_test_file_open_read(
 	          0,
 	          &error );
 
-	if( result != 1 )
-	{
-		goto on_error;
-	}
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
 	internal_file.streams_array = streams_array;
 
 	result = libmdmp_file_open_read(
@@ -2315,8 +2352,9 @@ on_error:
 int mdmp_test_file_get_stream_by_type(
      void )
 {
-	libcerror_error_t *error         = NULL;
 	libmdmp_internal_file_t internal_file;
+
+	libcerror_error_t *error         = NULL;
 	libmdmp_file_t *file             = NULL;
 	libmdmp_io_handle_t *io_handle   = NULL;
 	libmdmp_stream_t *stream         = NULL;
@@ -2324,75 +2362,28 @@ int mdmp_test_file_get_stream_by_type(
 	libbfio_handle_t *file_io_handle = NULL;
 	uint8_t *image_data              = NULL;
 	uint8_t *read_buffer             = NULL;
+	void *memset_result              = NULL;
 	ssize_t read_count               = 0;
 	int result                       = 0;
 
+	/* Initialize test
+	 */
+	memset_result = memory_set(
+	                 &internal_file,
+	                 0,
+	                 sizeof( libmdmp_internal_file_t ) );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
 	/* Test regular cases
 	 */
-	image_data = (uint8_t *) memory_allocate(
-	                          80 );
+	image_data = mdmp_test_file_generate_image_data();
 
-	if( image_data == NULL )
-	{
-		return( 0 );
-	}
-	if( memory_set(
-	     image_data,
-	     0,
-	     80 ) == NULL )
-	{
-		goto on_error;
-	}
-
-	image_data[ 0 ] = 'M';
-	image_data[ 1 ] = 'D';
-	image_data[ 2 ] = 'M';
-	image_data[ 3 ] = 'P';
-
-	byte_stream_copy_from_uint16_little_endian(
-	 &( image_data[ 4 ] ),
-	 0x0203 );
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 8 ] ),
-	 2 );
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 12 ] ),
-	 32 );
-
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 32 ] ),
-	 3 );
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 36 ] ),
-	 16 );
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 40 ] ),
-	 56 );
-
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 44 ] ),
-	 4 );
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 48 ] ),
-	 8 );
-	byte_stream_copy_from_uint32_little_endian(
-	 &( image_data[ 52 ] ),
-	 72 );
-
-	if( memory_set(
-	     &( image_data[ 56 ] ),
-	     0x41,
-	     16 ) == NULL )
-	{
-		goto on_error;
-	}
-	if( memory_set(
-	     &( image_data[ 72 ] ),
-	     0x42,
-	     8 ) == NULL )
-	{
-		goto on_error;
-	}
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "image_data",
+	 image_data );
 
 	result = mdmp_test_open_file_io_handle(
 	          &file_io_handle,
@@ -2400,30 +2391,21 @@ int mdmp_test_file_get_stream_by_type(
 	          80,
 	          &error );
 
-	if( result != 1 )
-	{
-		memory_free(
-		 image_data );
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		return( 0 );
-	}
 	result = libmdmp_io_handle_initialize(
 	          &io_handle,
 	          &error );
 
-	if( result != 1 )
-	{
-		goto on_error;
-	}
-	if( memory_set(
-	     &internal_file,
-	     0,
-	     sizeof( libmdmp_internal_file_t ) ) == NULL )
-	{
-		goto on_error;
-	}
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-	internal_file.io_handle = io_handle;
+	internal_file.io_handle      = io_handle;
 	internal_file.file_io_handle = file_io_handle;
 
 	result = libcdata_array_initialize(
@@ -2431,10 +2413,11 @@ int mdmp_test_file_get_stream_by_type(
 	          0,
 	          &error );
 
-	if( result != 1 )
-	{
-		goto on_error;
-	}
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
 	internal_file.streams_array = streams_array;
 
 	result = libmdmp_file_open_read(
@@ -2442,10 +2425,11 @@ int mdmp_test_file_get_stream_by_type(
 	          file_io_handle,
 	          &error );
 
-	if( result != 1 )
-	{
-		goto on_error;
-	}
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
 	file = (libmdmp_file_t *) &internal_file;
 
 	result = libmdmp_file_get_stream_by_type(
@@ -2470,10 +2454,10 @@ int mdmp_test_file_get_stream_by_type(
 	read_buffer = (uint8_t *) memory_allocate(
 	                           16 );
 
-	if( read_buffer == NULL )
-	{
-		goto on_error;
-	}
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "read_buffer",
+	 read_buffer );
+
 	read_count = libmdmp_stream_read_buffer(
 	              stream,
 	              read_buffer,
@@ -2483,18 +2467,20 @@ int mdmp_test_file_get_stream_by_type(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
 	 read_count,
-	 16 );
+	 (ssize_t) 16 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
 
+	result = memory_compare(
+	          read_buffer,
+	          &( image_data[ 56 ] ),
+	          16 );
+
 	MDMP_TEST_ASSERT_EQUAL_INT(
-	 "memory_compare",
-	 memory_compare(
-	  read_buffer,
-	  &( image_data[ 56 ] ),
-	  16 ),
+	 "result",
+	 result,
 	 0 );
 
 	result = libmdmp_stream_free(
@@ -2542,18 +2528,20 @@ int mdmp_test_file_get_stream_by_type(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
 	 read_count,
-	 8 );
+	 (ssize_t) 8 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
 
+	result = memory_compare(
+	          read_buffer,
+	          &( image_data[ 72 ] ),
+	          8 );
+
 	MDMP_TEST_ASSERT_EQUAL_INT(
-	 "memory_compare",
-	 memory_compare(
-	  read_buffer,
-	  &( image_data[ 72 ] ),
-	  8 ),
+	 "result",
+	 result,
 	 0 );
 
 	result = libmdmp_stream_free(

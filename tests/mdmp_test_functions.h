@@ -36,6 +36,12 @@
 extern "C" {
 #endif
 
+uint8_t *mdmp_test_generate_sequential_data(
+          size_t data_size );
+
+uint8_t *mdmp_test_generate_zeroed_data(
+          size_t data_size );
+
 int mdmp_test_get_narrow_source(
      const system_character_t *source,
      char *narrow_string,

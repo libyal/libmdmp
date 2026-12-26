@@ -29,12 +29,26 @@
 #if defined( HAVE_LOCAL_LIBCDATA )
 
 #include <libcdata_array.h>
+#include <libcdata_btree.h>
+#include <libcdata_definitions.h>
+#include <libcdata_list.h>
+#include <libcdata_list_element.h>
+#include <libcdata_range_list.h>
+#include <libcdata_tree_node.h>
 #include <libcdata_types.h>
 
 #else
+
+/* If libtool DLL support is enabled set LIBCDATA_DLL_IMPORT
+ * before including libcdata.h
+ */
+#if defined( _WIN32 ) && defined( DLL_IMPORT )
+#define LIBCDATA_DLL_IMPORT
+#endif
 
 #include <libcdata.h>
 
 #endif /* defined( HAVE_LOCAL_LIBCDATA ) */
 
 #endif /* !defined( _MDMP_TEST_LIBCDATA_H ) */
+

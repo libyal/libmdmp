@@ -570,6 +570,7 @@ int mdmp_test_stream_io_handle_open(
 	libmdmp_stream_io_handle_t *io_handle = NULL;
 	libmdmp_stream_io_handle_t null_io_handle;
 	libmdmp_stream_t *stream              = NULL;
+	void *memset_result                   = NULL;
 	int result                            = 0;
 
 	/* Test regular cases
@@ -657,13 +658,14 @@ int mdmp_test_stream_io_handle_open(
 	libcerror_error_free(
 	 &error );
 
-	if( memory_set(
-	     &null_io_handle,
-	     0,
-	     sizeof( libmdmp_stream_io_handle_t ) ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 &null_io_handle,
+	                 0,
+	                 sizeof( libmdmp_stream_io_handle_t ) );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	result = libmdmp_stream_io_handle_open(
 	          &null_io_handle,
@@ -794,6 +796,7 @@ int mdmp_test_stream_io_handle_close(
 	libmdmp_stream_io_handle_t *io_handle = NULL;
 	libmdmp_stream_io_handle_t null_io_handle;
 	libmdmp_stream_t *stream              = NULL;
+	void *memset_result                   = NULL;
 	int result                            = 0;
 
 	/* Test regular cases
@@ -891,13 +894,14 @@ int mdmp_test_stream_io_handle_close(
 	libcerror_error_free(
 	 &error );
 
-	if( memory_set(
-	     &null_io_handle,
-	     0,
-	     sizeof( libmdmp_stream_io_handle_t ) ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 &null_io_handle,
+	                 0,
+	                 sizeof( libmdmp_stream_io_handle_t ) );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	result = libmdmp_stream_io_handle_close(
 	          &null_io_handle,
@@ -979,42 +983,34 @@ int mdmp_test_stream_io_handle_read(
 	libmdmp_stream_descriptor_t *stream_descriptor = NULL;
 	uint8_t *data                                  = NULL;
 	uint8_t *read_buffer                           = NULL;
-	size_t data_index                              = 0;
 	ssize_t read_count                             = 0;
+	void *memset_result                            = NULL;
 	int result                                     = 0;
 
 	/* Test regular cases
 	 */
-	data = memory_allocate(
+	data = mdmp_test_generate_sequential_data(
 	        16 );
 
-	if( data == NULL )
-	{
-		return( 0 );
-	}
-	for( data_index = 0;
-	     data_index < 16;
-	     data_index++ )
-	{
-		data[ data_index ] = (uint8_t) data_index;
-	}
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "data",
+	 data );
+
 	read_buffer = memory_allocate(
 	               16 );
 
-	if( read_buffer == NULL )
-	{
-		memory_free(
-		 data );
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "read_buffer",
+	 read_buffer );
 
-		return( 0 );
-	}
-	if( memory_set(
-	     read_buffer,
-	     0,
-	     16 ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 read_buffer,
+	                 0,
+	                 16 );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	result = mdmp_test_open_test_stream(
 	          &stream,
@@ -1061,14 +1057,16 @@ int mdmp_test_stream_io_handle_read(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
 	 read_count,
-	 16 );
+	 (ssize_t) 16 );
+
+	result = memory_compare(
+	          read_buffer,
+	          data,
+	          16 );
 
 	MDMP_TEST_ASSERT_EQUAL_INT(
-	 "memory_compare",
-	 memory_compare(
-	  read_buffer,
-	  data,
-	  16 ),
+	 "result",
+	 result,
 	 0 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
@@ -1094,7 +1092,7 @@ int mdmp_test_stream_io_handle_read(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
 	 read_count,
-	 -1 );
+	 (ssize_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1123,7 +1121,7 @@ int mdmp_test_stream_io_handle_read(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
 	 read_count,
-	 -1 );
+	 (ssize_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1132,13 +1130,14 @@ int mdmp_test_stream_io_handle_read(
 	libcerror_error_free(
 	 &error );
 
-	if( memory_set(
-	     &null_io_handle,
-	     0,
-	     sizeof( libmdmp_stream_io_handle_t ) ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 &null_io_handle,
+	                 0,
+	                 sizeof( libmdmp_stream_io_handle_t ) );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	read_count = libmdmp_stream_io_handle_read(
 	              &null_io_handle,
@@ -1149,7 +1148,7 @@ int mdmp_test_stream_io_handle_read(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
 	 read_count,
-	 -1 );
+	 (ssize_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1169,7 +1168,7 @@ int mdmp_test_stream_io_handle_read(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
 	 read_count,
-	 -1 );
+	 (ssize_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1191,7 +1190,7 @@ int mdmp_test_stream_io_handle_read(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
 	 read_count,
-	 -1 );
+	 (ssize_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1299,6 +1298,7 @@ int mdmp_test_stream_io_handle_write(
 	libmdmp_stream_io_handle_t null_io_handle;
 	size_t data_index                     = 0;
 	ssize_t write_count                   = 0;
+	void *memset_result                   = NULL;
 	int result                            = 0;
 
 	/* Test regular cases
@@ -1340,7 +1340,7 @@ int mdmp_test_stream_io_handle_write(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "write_count",
 	 write_count,
-	 -1 );
+	 (ssize_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1363,7 +1363,7 @@ int mdmp_test_stream_io_handle_write(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "write_count",
 	 write_count,
-	 0 );
+	 (ssize_t) 0 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -1396,7 +1396,7 @@ int mdmp_test_stream_io_handle_write(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "write_count",
 	 write_count,
-	 -1 );
+	 (ssize_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1405,13 +1405,14 @@ int mdmp_test_stream_io_handle_write(
 	libcerror_error_free(
 	 &error );
 
-	if( memory_set(
-	     &null_io_handle,
-	     0,
-	     sizeof( libmdmp_stream_io_handle_t ) ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 &null_io_handle,
+	                 0,
+	                 sizeof( libmdmp_stream_io_handle_t ) );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	write_count = libmdmp_stream_io_handle_write(
 	               &null_io_handle,
@@ -1422,7 +1423,7 @@ int mdmp_test_stream_io_handle_write(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "write_count",
 	 write_count,
-	 -1 );
+	 (ssize_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1451,7 +1452,7 @@ int mdmp_test_stream_io_handle_write(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "write_count",
 	 write_count,
-	 -1 );
+	 (ssize_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1480,7 +1481,7 @@ int mdmp_test_stream_io_handle_write(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "write_count",
 	 write_count,
-	 -1 );
+	 (ssize_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1498,7 +1499,7 @@ int mdmp_test_stream_io_handle_write(
 	MDMP_TEST_ASSERT_EQUAL_SSIZE(
 	 "write_count",
 	 write_count,
-	 -1 );
+	 (ssize_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1554,24 +1555,17 @@ int mdmp_test_stream_io_handle_seek_offset(
 	libmdmp_stream_descriptor_t *stream_descriptor = NULL;
 	uint8_t *data                                  = NULL;
 	off64_t offset                                 = 0;
+	void *memset_result                            = NULL;
 	int result                                     = 0;
 
 	/* Test regular cases
 	 */
-	data = memory_allocate(
+	data = mdmp_test_generate_zeroed_data(
 	        16 );
 
-	if( data == NULL )
-	{
-		return( 0 );
-	}
-	if( memory_set(
-	     data,
-	     0,
-	     16 ) == NULL )
-	{
-		goto on_error;
-	}
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "data",
+	 data );
 
 	result = mdmp_test_open_test_stream(
 	          &stream,
@@ -1615,7 +1609,7 @@ int mdmp_test_stream_io_handle_seek_offset(
 	MDMP_TEST_ASSERT_EQUAL_INT64(
 	 "offset",
 	 offset,
-	 4 );
+	 (int64_t) 4 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -1630,7 +1624,7 @@ int mdmp_test_stream_io_handle_seek_offset(
 	MDMP_TEST_ASSERT_EQUAL_INT64(
 	 "offset",
 	 offset,
-	 6 );
+	 (int64_t) 6 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -1645,7 +1639,7 @@ int mdmp_test_stream_io_handle_seek_offset(
 	MDMP_TEST_ASSERT_EQUAL_INT64(
 	 "offset",
 	 offset,
-	 12 );
+	 (int64_t) 12 );
 
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -1670,7 +1664,7 @@ int mdmp_test_stream_io_handle_seek_offset(
 	MDMP_TEST_ASSERT_EQUAL_INT64(
 	 "offset",
 	 offset,
-	 -1 );
+	 (int64_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1699,7 +1693,7 @@ int mdmp_test_stream_io_handle_seek_offset(
 	MDMP_TEST_ASSERT_EQUAL_INT64(
 	 "offset",
 	 offset,
-	 -1 );
+	 (int64_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1708,13 +1702,14 @@ int mdmp_test_stream_io_handle_seek_offset(
 	libcerror_error_free(
 	 &error );
 
-	if( memory_set(
-	     &null_io_handle,
-	     0,
-	     sizeof( libmdmp_stream_io_handle_t ) ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 &null_io_handle,
+	                 0,
+	                 sizeof( libmdmp_stream_io_handle_t ) );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	offset = libmdmp_stream_io_handle_seek_offset(
 	          &null_io_handle,
@@ -1725,7 +1720,7 @@ int mdmp_test_stream_io_handle_seek_offset(
 	MDMP_TEST_ASSERT_EQUAL_INT64(
 	 "offset",
 	 offset,
-	 -1 );
+	 (int64_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1743,7 +1738,7 @@ int mdmp_test_stream_io_handle_seek_offset(
 	MDMP_TEST_ASSERT_EQUAL_INT64(
 	 "offset",
 	 offset,
-	 -1 );
+	 (int64_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1761,7 +1756,7 @@ int mdmp_test_stream_io_handle_seek_offset(
 	MDMP_TEST_ASSERT_EQUAL_INT64(
 	 "offset",
 	 offset,
-	 -1 );
+	 (int64_t) -1 );
 
 	MDMP_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -1857,6 +1852,7 @@ int mdmp_test_stream_io_handle_exists(
 	libmdmp_stream_io_handle_t *io_handle = NULL;
 	libmdmp_stream_io_handle_t null_io_handle;
 	libmdmp_stream_t *stream              = NULL;
+	void *memset_result                   = NULL;
 	int result                            = 0;
 
 	/* Test regular cases
@@ -1911,13 +1907,14 @@ int mdmp_test_stream_io_handle_exists(
 	libcerror_error_free(
 	 &error );
 
-	if( memory_set(
-	     &null_io_handle,
-	     0,
-	     sizeof( libmdmp_stream_io_handle_t ) ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 &null_io_handle,
+	                 0,
+	                 sizeof( libmdmp_stream_io_handle_t ) );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	result = libmdmp_stream_io_handle_exists(
 	          &null_io_handle,
@@ -1959,6 +1956,7 @@ int mdmp_test_stream_io_handle_is_open(
 	libmdmp_stream_io_handle_t *io_handle = NULL;
 	libmdmp_stream_io_handle_t null_io_handle;
 	libmdmp_stream_t *stream              = NULL;
+	void *memset_result                   = NULL;
 	int result                            = 0;
 
 	/* Test regular cases
@@ -2056,13 +2054,14 @@ int mdmp_test_stream_io_handle_is_open(
 	libcerror_error_free(
 	 &error );
 
-	if( memory_set(
-	     &null_io_handle,
-	     0,
-	     sizeof( libmdmp_stream_io_handle_t ) ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 &null_io_handle,
+	                 0,
+	                 sizeof( libmdmp_stream_io_handle_t ) );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	result = libmdmp_stream_io_handle_is_open(
 	          &null_io_handle,
@@ -2111,24 +2110,17 @@ int mdmp_test_stream_io_handle_get_size(
 	libmdmp_stream_descriptor_t *stream_descriptor = NULL;
 	uint8_t *data                                  = NULL;
 	size64_t size                                  = 0;
+	void *memset_result                            = NULL;
 	int result                                     = 0;
 
 	/* Test regular cases
 	 */
-	data = memory_allocate(
+	data = mdmp_test_generate_zeroed_data(
 	        16 );
 
-	if( data == NULL )
-	{
-		return( 0 );
-	}
-	if( memory_set(
-	     data,
-	     0,
-	     16 ) == NULL )
-	{
-		goto on_error;
-	}
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "data",
+	 data );
 
 	result = mdmp_test_open_test_stream(
 	          &stream,
@@ -2192,13 +2184,14 @@ int mdmp_test_stream_io_handle_get_size(
 	libcerror_error_free(
 	 &error );
 
-	if( memory_set(
-	     &null_io_handle,
-	     0,
-	     sizeof( libmdmp_stream_io_handle_t ) ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 &null_io_handle,
+	                 0,
+	                 sizeof( libmdmp_stream_io_handle_t ) );
+
+	MDMP_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	result = libmdmp_stream_io_handle_get_size(
 	          &null_io_handle,

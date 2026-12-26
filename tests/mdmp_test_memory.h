@@ -41,8 +41,10 @@ extern "C" {
 /* Memory tests require dlsym
  */
 #if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ )
+
 #define HAVE_MDMP_TEST_MEMORY	1
-#endif
+
+#endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) */
 #endif /* !defined( LIBMDMP_DLL_IMPORT ) && !defined( __CYGWIN__ ) */
 #endif /* defined( __aarch64__ ) || defined( __x86__ ) || defined( __x86_64__ ) */
 #endif /* defined( HAVE_MEMORY_TESTS ) */
