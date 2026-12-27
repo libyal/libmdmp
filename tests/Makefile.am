@@ -37,7 +37,9 @@ check_PROGRAMS = \
 	mdmp_test_stream_descriptor \
 	mdmp_test_stream_io_handle \
 	mdmp_test_support \
+	mdmp_test_tools_getopt \
 	mdmp_test_tools_info_handle \
+	mdmp_test_tools_mdmpinput \
 	mdmp_test_tools_output \
 	mdmp_test_tools_signal
 
@@ -260,6 +262,16 @@ mdmp_test_support_LDADD = \
 	../libmdmp/libmdmp.la \
 	@LIBCERROR_LIBADD@
 
+mdmp_test_tools_getopt_SOURCES = \
+	../mdmptools/mdmptools_getopt.c ../mdmptools/mdmptools_getopt.h \
+	mdmp_test_libcerror.h \
+	mdmp_test_macros.h \
+	mdmp_test_tools_getopt.c \
+	mdmp_test_unused.h
+
+mdmp_test_tools_getopt_LDADD = \
+	@LIBCNOTIFY_LIBADD@
+
 mdmp_test_tools_info_handle_SOURCES = \
 	../mdmptools/info_handle.c ../mdmptools/info_handle.h \
 	../mdmptools/mdmpinput.c ../mdmptools/mdmpinput.h \
@@ -272,6 +284,17 @@ mdmp_test_tools_info_handle_SOURCES = \
 mdmp_test_tools_info_handle_LDADD = \
 	@LIBCLOCALE_LIBADD@ \
 	../libmdmp/libmdmp.la \
+	@LIBCERROR_LIBADD@
+
+mdmp_test_tools_mdmpinput_SOURCES = \
+	../mdmptools/mdmpinput.c ../mdmptools/mdmpinput.h \
+	mdmp_test_libcerror.h \
+	mdmp_test_libmdmp.h \
+	mdmp_test_macros.h \
+	mdmp_test_tools_mdmpinput.c \
+	mdmp_test_unused.h
+
+mdmp_test_tools_mdmpinput_LDADD = \
 	@LIBCERROR_LIBADD@
 
 mdmp_test_tools_output_SOURCES = \

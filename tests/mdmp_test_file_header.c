@@ -47,7 +47,7 @@
  * Returns newly allocated file header data or NULL
  */
 static uint8_t *mdmp_test_file_header_generate_data(
-      void )
+                 void )
 {
 	uint8_t *data = NULL;
 

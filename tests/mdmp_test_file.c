@@ -1995,7 +1995,7 @@ on_error:
  * Returns newly allocated image data or NULL
  */
 static uint8_t *mdmp_test_file_generate_image_data(
-      void )
+                 void )
 {
 	uint8_t *image_data = NULL;
 
