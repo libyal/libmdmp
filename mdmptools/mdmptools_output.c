@@ -1,7 +1,7 @@
 /*
  * Common output functions for the mdmptools
  *
- * Copyright (C) 2014-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2014-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -26,6 +26,7 @@
 
 #include "mdmptools_i18n.h"
 #include "mdmptools_libbfio.h"
+#include "mdmptools_libcerror.h"
 #include "mdmptools_libmdmp.h"
 #include "mdmptools_libuna.h"
 #include "mdmptools_output.h"
@@ -107,7 +108,7 @@ void mdmptools_output_copyright_fprint(
 	}
 	fprintf(
 	 stream,
-	 _( "Copyright (C) 2014-2026, %s.\n" ),
+	 _( "Copyright (C) 2014-2027, %s.\n" ),
 	 _( "Joachim Metz" ) );
 
 	fprintf(
@@ -177,4 +178,3 @@ void mdmptools_output_version_detailed_fprint(
 	 stream,
 	 ")\n\n" );
 }
-

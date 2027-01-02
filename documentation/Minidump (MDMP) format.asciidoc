@@ -471,7 +471,7 @@ Includes the header size value itself
 | 20 | 4 | | Alignment padding size
 |===
 
-==== Function table infomration descriptor
+==== Function table information descriptor
 The function table information descriptor (MINIDUMP_FUNCTION_TABLE_DESCRIPTOR) 
 is [yellow-background]*TODO*
 

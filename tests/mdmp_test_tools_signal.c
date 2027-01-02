@@ -1,7 +1,7 @@
 /*
  * Tools signal functions test program
  *
- * Copyright (C) 2014-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2014-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "mdmp_test_function_hooks.h"
 #include "mdmp_test_libcerror.h"
 #include "mdmp_test_macros.h"
 #include "mdmp_test_unused.h"
@@ -75,10 +76,10 @@ on_error:
 
 #if defined( _MSC_VER )
 
-/* TODO add tests for mdmptools_signal_initialize_memory_debug
- */
+	/* TODO add tests for mdmptools_signal_initialize_memory_debug
+	 */
 
-#endif
+#endif /* defined( _MSC_VER ) */
 
 #endif /* defined( WINAPI ) */
 
@@ -124,6 +125,36 @@ int mdmp_test_tools_signal_attach(
 	libcerror_error_free(
 	 &error );
 
+#if !defined( WINAPI ) && defined( HAVE_MDMP_TEST_FUNCTION_HOOKS )
+
+	/* Test mdmptools_signal_attach with signal failing
+	 */
+	mdmp_test_signal_attempts_before_fail = 0;
+
+	result = mdmptools_signal_attach(
+	          mdmp_test_tools_signal_handler_function,
+	          &error );
+
+	if( mdmp_test_signal_attempts_before_fail != -1 )
+	{
+		mdmp_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		MDMP_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		MDMP_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* !defined( WINAPI ) && defined( HAVE_MDMP_TEST_FUNCTION_HOOKS ) */
+
 	return( 1 );
 
 on_error:
@@ -146,6 +177,19 @@ int mdmp_test_tools_signal_detach(
 
 	/* Test regular cases
 	 */
+	result = mdmptools_signal_attach(
+	          mdmp_test_tools_signal_handler_function,
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	result = mdmptools_signal_detach(
 	          &error );
 
@@ -157,6 +201,48 @@ int mdmp_test_tools_signal_detach(
 	MDMP_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+#if !defined( WINAPI ) && defined( HAVE_MDMP_TEST_FUNCTION_HOOKS )
+
+	/* Test mdmptools_signal_detach with signal failing
+	 */
+	mdmp_test_signal_attempts_before_fail = 0;
+
+	result = mdmptools_signal_detach(
+	          &error );
+
+	if( mdmp_test_signal_attempts_before_fail != -1 )
+	{
+		mdmp_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		MDMP_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		MDMP_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Restore the default signal handler
+	 */
+	result = mdmptools_signal_detach(
+	          &error );
+
+	MDMP_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	MDMP_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* !defined( WINAPI ) && defined( HAVE_MDMP_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
@@ -188,28 +274,27 @@ int main(
 
 	MDMP_TEST_RUN(
 	 "mdmptools_signal_handler",
-	 mdmp_test_tools_signal_handler )
+	 mdmp_test_tools_signal_handler );
 
 #if defined( _MSC_VER )
 
 	/* TODO add tests for mdmptools_signal_initialize_memory_debug
 	 */
 
-#endif
+#endif /* defined( _MSC_VER ) */
 
 #endif /* defined( WINAPI ) */
 
 	MDMP_TEST_RUN(
 	 "mdmptools_signal_attach",
-	 mdmp_test_tools_signal_attach )
+	 mdmp_test_tools_signal_attach );
 
 	MDMP_TEST_RUN(
 	 "mdmptools_signal_detach",
-	 mdmp_test_tools_signal_detach )
+	 mdmp_test_tools_signal_detach );
 
 	return( EXIT_SUCCESS );
 
 on_error:
 	return( EXIT_FAILURE );
 }
-

@@ -154,6 +154,7 @@ mdmp_test_io_handle_LDADD = \
 	@LIBCERROR_LIBADD@
 
 mdmp_test_notify_SOURCES = \
+	mdmp_test_function_hooks.c mdmp_test_function_hooks.h \
 	mdmp_test_libcerror.h \
 	mdmp_test_libmdmp.h \
 	mdmp_test_macros.h \
@@ -299,6 +300,7 @@ mdmp_test_tools_mdmpinput_LDADD = \
 
 mdmp_test_tools_output_SOURCES = \
 	../mdmptools/mdmptools_output.c ../mdmptools/mdmptools_output.h \
+	mdmp_test_function_hooks.c mdmp_test_function_hooks.h \
 	mdmp_test_libcerror.h \
 	mdmp_test_macros.h \
 	mdmp_test_tools_output.c \
@@ -311,6 +313,7 @@ mdmp_test_tools_output_LDADD = \
 
 mdmp_test_tools_signal_SOURCES = \
 	../mdmptools/mdmptools_signal.c ../mdmptools/mdmptools_signal.h \
+	mdmp_test_function_hooks.c mdmp_test_function_hooks.h \
 	mdmp_test_libcerror.h \
 	mdmp_test_macros.h \
 	mdmp_test_tools_signal.c \

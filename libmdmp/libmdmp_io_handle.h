@@ -1,7 +1,7 @@
 /*
  * Input/Output (IO) handle functions
  *
- * Copyright (C) 2014-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2014-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -43,7 +43,7 @@ struct libmdmp_io_handle
 	 */
 	uint16_t version;
 
-	/* Value to indicate if abort was signalled
+	/* Value to indicate if abort was signaled
 	 */
 	int abort;
 };

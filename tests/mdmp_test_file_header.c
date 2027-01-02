@@ -1,7 +1,7 @@
 /*
  * Library file_header type test program
  *
- * Copyright (C) 2014-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2014-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -46,13 +46,14 @@
  * The generated data consists of a minimal MDMP file header.
  * Returns newly allocated file header data or NULL
  */
-static uint8_t *mdmp_test_file_header_generate_data(
-                 void )
+uint8_t *mdmp_test_file_header_generate_data(
+          void )
 {
-	uint8_t *data = NULL;
+	uint8_t *data    = NULL;
+	size_t data_size = sizeof( mdmp_file_header_t );
 
-	data = memory_allocate(
-	        sizeof( mdmp_file_header_t ) );
+	data = (uint8_t *) memory_allocate(
+	                    data_size );
 
 	if( data == NULL )
 	{
@@ -61,7 +62,7 @@ static uint8_t *mdmp_test_file_header_generate_data(
 	if( memory_set(
 	     data,
 	     0,
-	     sizeof( mdmp_file_header_t ) ) == NULL )
+	     data_size ) == NULL )
 	{
 		memory_free(
 		 data );

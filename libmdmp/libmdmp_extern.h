@@ -1,7 +1,7 @@
 /*
  * The internal extern definition
  *
- * Copyright (C) 2014-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2014-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -26,14 +26,14 @@
 
 #if !defined( __CYGWIN__ ) && !defined( _WIN32 ) && defined( __has_attribute )
 #if __has_attribute( visibility )
-#define LIBMDMP_INTERNAL	__attribute__((visibility("hidden"))) extern
+#define LIBMDMP_INTERNAL			__attribute__((visibility("hidden"))) extern
 
 #else
-#define LIBMDMP_INTERNAL	extern
+#define LIBMDMP_INTERNAL			extern
 
 #endif /* __has_attribute( visibility ) */
 #else
-#define LIBMDMP_INTERNAL	extern
+#define LIBMDMP_INTERNAL			extern
 
 #endif /* !defined( __CYGWIN__ ) && !defined( _WIN32 ) && defined( __has_attribute ) */
 
@@ -44,10 +44,23 @@
 #include <libmdmp/extern.h>
 
 #else
-#define LIBMDMP_EXTERN		/* extern */
-#define LIBMDMP_EXTERN_VARIABLE	LIBMDMP_INTERNAL
+#define LIBMDMP_EXTERN			/* extern */
+#define LIBMDMP_EXTERN_VARIABLE		LIBMDMP_INTERNAL
 
 #endif /* !defined( HAVE_LOCAL_LIBMDMP ) */
+
+#if defined( __clang__ ) && defined( __has_attribute )
+#if __has_attribute( ownership_holds )
+#define LIBMDMP_HOLDS_OWNERSHIP( index )	__attribute__((ownership_holds(malloc, index)))
+
+#else
+#define LIBMDMP_HOLDS_OWNERSHIP( index )
+
+#endif /* __has_attribute( ownership_holds ) */
+#else
+#define LIBMDMP_HOLDS_OWNERSHIP( index )
+
+#endif /* defined( __clang__ ) && defined( __has_attribute ) */
 
 #endif /* !defined( _LIBMDMP_INTERNAL_EXTERN_H ) */
 

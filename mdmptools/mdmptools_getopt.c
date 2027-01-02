@@ -1,7 +1,7 @@
 /*
  * GetOpt functions
  *
- * Copyright (C) 2014-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2014-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -204,6 +204,15 @@ void mdmptools_getopt_wrapped_fprint(
 	size_t word_offset      = 0;
 
 	if( stream == NULL )
+	{
+		return;
+	}
+	if( maximum_line_length <= 0 )
+	{
+		return;
+	}
+	if( ( start_line_index < 0 )
+	 || ( start_line_index >= maximum_line_length ) )
 	{
 		return;
 	}
